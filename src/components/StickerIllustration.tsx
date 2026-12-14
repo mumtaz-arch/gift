@@ -2,7 +2,17 @@
 
 import React from "react";
 
+const ILLUSTRATED_STICKERS: Record<string, string> = {
+  "surat-bersegel": "/stickers/surat-bersegel.jpg",
+  "rekap-kita": "/stickers/rekap-kita.jpg",
+  "album-foto": "/stickers/album-foto.jpg",
+  "bikin-buket": "/stickers/bikin-buket.jpg",
+  "kue-ulang-tahun": "/stickers/kue-ulang-tahun.jpg",
+  celengan: "/stickers/celengan.jpg",
+};
+
 interface StickerIllustrationProps {
+  slug?: string;
   motif: string;
   accent: string;
   secondary?: string;
@@ -10,11 +20,27 @@ interface StickerIllustrationProps {
 }
 
 export function StickerIllustration({
+  slug,
   motif,
   accent,
   secondary = "#ffd978",
   size = "md",
 }: StickerIllustrationProps) {
+  const imgSrc = slug ? ILLUSTRATED_STICKERS[slug] : undefined;
+
+  if (imgSrc) {
+    return (
+      <div className="relative h-full w-full overflow-hidden select-none">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imgSrc}
+          alt={slug || motif}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
   const dim =
     size === "lg"
       ? "w-52 h-52 sm:w-64 sm:h-64"

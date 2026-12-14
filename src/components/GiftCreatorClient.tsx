@@ -219,10 +219,11 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
           <div className="space-y-4 pt-1">
             <div className="flex items-start gap-4">
               <div
-                className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-[22px] border-[3px] border-white shadow-[0_10px_24px_-8px_rgba(43,29,82,0.2)]"
+                className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center overflow-hidden rounded-[22px] border-[3px] border-white shadow-[0_10px_24px_-8px_rgba(43,29,82,0.2)]"
                 style={{ backgroundColor: template.cardBg }}
               >
                 <StickerIllustration
+                  slug={template.slug}
                   motif={template.motif}
                   accent={template.accent}
                   secondary={template.secondary}

@@ -38,21 +38,22 @@ export function TemplateDetailClient({ template }: { template: GiftTemplate }) {
         <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] items-center gap-8 lg:gap-12">
           {/* Left Square Pastel Sticker Showcase */}
           <div
-            className="relative flex aspect-square w-full max-w-md mx-auto lg:max-w-none items-center justify-center rounded-[36px] border-2 border-white shadow-[0_18px_40px_-14px_rgba(43,29,82,0.18)]"
+            className="relative flex aspect-square w-full max-w-md mx-auto lg:max-w-none items-center justify-center overflow-hidden rounded-[36px] border-2 border-white shadow-[0_18px_40px_-14px_rgba(43,29,82,0.18)]"
             style={{ backgroundColor: template.cardBg }}
           >
             {template.badge === "best-seller" && (
-              <span className="sticker-pill absolute left-5 top-5 -rotate-3 rounded-full bg-[#5b3df5] px-3.5 py-1 font-display text-xs font-extrabold uppercase text-white">
+              <span className="sticker-pill absolute left-5 top-5 z-10 -rotate-3 rounded-full bg-[#5b3df5] px-3.5 py-1 font-display text-xs font-extrabold uppercase text-white">
                 {t.bestSeller}
               </span>
             )}
             {template.badge === "new" && (
-              <span className="sticker-pill absolute left-5 top-5 -rotate-3 rounded-full bg-[#ff5fa2] px-3.5 py-1 font-display text-xs font-extrabold uppercase text-white">
+              <span className="sticker-pill absolute left-5 top-5 z-10 -rotate-3 rounded-full bg-[#ff5fa2] px-3.5 py-1 font-display text-xs font-extrabold uppercase text-white">
                 {t.newBadge}
               </span>
             )}
 
             <StickerIllustration
+              slug={template.slug}
               motif={template.motif}
               accent={template.accent}
               secondary={template.secondary}
@@ -150,10 +151,11 @@ export function TemplateDetailClient({ template }: { template: GiftTemplate }) {
               className="stationery-card group flex flex-col rounded-[24px] p-3.5"
             >
               <div
-                className="flex aspect-square w-full items-center justify-center rounded-[18px]"
+                className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[18px]"
                 style={{ backgroundColor: item.cardBg }}
               >
                 <StickerIllustration
+                  slug={item.slug}
                   motif={item.motif}
                   accent={item.accent}
                   secondary={item.secondary}

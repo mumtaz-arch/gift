@@ -65,10 +65,11 @@ export function MyGiftsClient() {
               >
                 <div className="flex items-center gap-4">
                   <div
-                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl"
+                    className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl"
                     style={{ backgroundColor: tpl.cardBg }}
                   >
                     <StickerIllustration
+                      slug={tpl.slug}
                       motif={tpl.motif}
                       accent={tpl.accent}
                       secondary={tpl.secondary}

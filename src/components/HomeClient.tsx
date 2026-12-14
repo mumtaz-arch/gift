@@ -153,8 +153,9 @@ export function HomeClient() {
                     {t.tryItNow}
                   </span>
 
-                  <div className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
+                  <div className="flex h-full w-full items-center justify-center transition-transform duration-300 group-hover:scale-105">
                     <StickerIllustration
+                      slug={tpl.slug}
                       motif={tpl.motif}
                       accent={tpl.accent}
                       secondary={tpl.secondary}
