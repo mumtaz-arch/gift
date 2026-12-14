@@ -28,6 +28,7 @@ import { ScratchCardStage } from "./scenes/ScratchCardStage";
 import { MemoryRadioStage } from "./scenes/MemoryRadioStage";
 import { TicketFlightStage } from "./scenes/TicketFlightStage";
 import { ClawMachineStage } from "./scenes/ClawMachineStage";
+import { WaxSealStage } from "./scenes/WaxSealStage";
 import { StickerSheetScene } from "./scenes/StickerSheetScene";
 import { AmbientSparkles, SprinkleBurst } from "./ParticleEffects";
 
@@ -901,96 +902,58 @@ export function InteractiveGiftExperience({
             </div>
           )}
 
-          {/* SCENE 2: FULL-BLEED CREAM PAPER ENVELOPE + CRIMSON WAX SEAL */}
+          {/* SCENE 2: REAL KRAFT ENVELOPE ON WOOD TABLE + HOLD-TO-CRACK WAX SEAL */}
           {scene === "seal" && (
-            <motion.div
-              key="seal"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#f6f1e7] px-6 text-center text-plum"
-              style={{
-                backgroundImage:
-                  "radial-gradient(rgba(74,46,28,0.08) 1px, transparent 1px)",
-                backgroundSize: "16px 16px",
+            <WaxSealStage
+              onCracked={() => {
+                triggerSprinkles();
+                setScene("letter");
               }}
-            >
-              {/* Giant edge-to-edge envelope triangular flap */}
-              <svg
-                viewBox="0 0 360 220"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[48%] w-full drop-shadow-[0_10px_14px_rgba(74,46,28,0.12)]"
-                aria-hidden="true"
-              >
-                <path
-                  d="M0 0 H360 V25 L180 205 L0 25 Z"
-                  fill="#efe6d5"
-                  stroke="#dfd2bb"
-                  strokeWidth="2"
-                />
-              </svg>
-
-              {/* Glossy Embossed Crimson Wax Seal right at the flap tip */}
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={() => {
-                  soundEngine.sealCrack();
-                  const next = sealTaps + 1;
-                  setSealTaps(next);
-                  if (next >= 2) {
-                    setTimeout(() => setScene("letter"), 240);
-                  }
-                }}
-                className="relative z-10 mt-6 flex h-24 w-24 items-center justify-center rounded-full border-[5px] border-[#b83236] bg-gradient-to-br from-[#b83236] via-[#9e2a2b] to-[#731a1c] shadow-[0_14px_26px_rgba(115,26,28,0.45)] cursor-pointer"
-              >
-                <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#f8d7dc]/40">
-                  <Heart className="w-8 h-8 text-[#ffd978] fill-[#ffd978]" />
-                </span>
-              </motion.button>
-
-              <p className="relative z-10 mt-8 font-editorial text-xl font-bold text-[#4a2e1c]">
-                Untuk {gift.recipientName || "Kamu"}
-              </p>
-              <p className="relative z-10 mt-2 font-display text-xs font-bold uppercase tracking-widest text-[#4a2e1c]/60">
-                {sealTaps === 0
-                  ? "Ketuk segel lilin 2× untuk membuka"
-                  : "Sekali lagi untuk memecahkan segel!"}
-              </p>
-            </motion.div>
+            />
           )}
 
-          {/* SCENE 3: FULL-BLEED LINED STATIONERY LETTER WITH WASHI TAPE */}
+          {/* SCENE 3: PHYSICAL VINTAGE PAPER LETTER RESTING ON WOOD TABLE */}
           {scene === "letter" && (
             <motion.div
               key="letter"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              className="relative flex h-full w-full flex-col justify-between overflow-y-auto bg-[#fff8ec] px-7 pt-14 pb-8 text-left text-[#4a2e1c]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="relative flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-[#26170e] px-5 pt-14 pb-8"
               style={{
                 backgroundImage:
-                  "repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(184,92,56,0.12) 28px)",
+                  "repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 22px, rgba(0,0,0,0.16) 23px)",
               }}
             >
-              {/* Decorative Washi Tape Strip at Top Center */}
-              <span className="pointer-events-none absolute left-1/2 top-4 h-5 w-24 -translate-x-1/2 -rotate-2 rounded-sm bg-[#ffb3d6]/65 shadow-xs" />
+              {/* Physical Unfolded Cream Parchment Letter Sheet */}
+              <motion.div
+                initial={{ y: 28, scale: 0.94, rotate: -1.5 }}
+                animate={{ y: 0, scale: 1, rotate: -0.6 }}
+                transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                className="relative w-full max-w-[310px] rounded-[6px] border border-[#e3d2b0] bg-[#fcf5e5] px-6 pt-7 pb-6 text-left text-[#4a2e1c] shadow-[0_22px_42px_rgba(0,0,0,0.55)]"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(to bottom, transparent 0px, transparent 25px, rgba(184,92,56,0.11) 26px)",
+                }}
+              >
+                {/* Horizontal fold crease across middle of paper */}
+                <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] bg-gradient-to-r from-transparent via-[#bfa57a]/35 to-transparent" />
+                {/* Washi tape top */}
+                <span className="pointer-events-none absolute -top-2.5 left-1/2 h-5 w-20 -translate-x-1/2 rotate-1 rounded-xs bg-[#d8b080]/80 shadow-xs" />
 
-              <div>
-                <p className="font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#b85c38]/75">
-                  SURAT UNTUK {(gift.recipientName || "KAMU").toUpperCase()}
+                <p className="font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#b85c38]/80">
+                  UNTUK {(gift.recipientName || "KAMU").toUpperCase()}
                 </p>
-                <h3 className="mt-3 font-editorial text-2xl font-bold leading-snug text-[#3a2214]">
+                <h3 className="mt-2 font-editorial text-xl font-bold leading-snug text-[#3a2214]">
                   {gift.payload.letterTitle}
                 </h3>
-                <p className="mt-4 whitespace-pre-line text-[13.5px] leading-[28px] text-[#4a2e1c]/90 font-medium">
+                <p className="mt-3 whitespace-pre-line text-[13px] leading-[26px] text-[#4a2e1c]/90 font-medium">
                   {gift.payload.letterBody}
                 </p>
-                <p className="mt-6 font-hand text-3xl font-bold text-[#b85c38] text-right">
+                <p className="mt-5 font-hand text-3xl font-bold text-[#b85c38] text-right">
                   — {gift.senderName || "Aku"}
                 </p>
-              </div>
+              </motion.div>
 
               <button
                 type="button"
@@ -998,7 +961,7 @@ export function InteractiveGiftExperience({
                   soundEngine.tap();
                   setScene("question");
                 }}
-                className="mt-8 w-full rounded-full bg-plum py-3 font-display text-xs font-black text-white shadow-md hover:bg-plum-deep cursor-pointer"
+                className="sticker-pill mt-6 w-full max-w-[260px] rounded-full bg-[#ffd978] py-3 font-display text-xs font-black text-plum cursor-pointer"
               >
                 Lanjut →
               </button>
