@@ -33,6 +33,7 @@ import {
 } from "./InteractiveGiftExperience";
 import { useLanguage, type Locale } from "@/lib/i18n";
 import { BrandLogo } from "./BrandLogo";
+import { parseWhatsAppChat } from "@/lib/wa-parser";
 
 const IDEA_LETTERS = [
   "Terima kasih sudah jadi tempat pulang paling nyaman di tahun ini. Setiap hal kecil bareng kamu selalu terasa cukup dan hangat.\n\nSemoga kita terus punya banyak alasan untuk ketawa bareng.",
@@ -68,6 +69,36 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
     storedIn: "supabase" | "local";
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [waStatus, setWaStatus] = useState<string | null>(null);
+
+  const handleWhatsAppImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === "string" ? reader.result : "";
+      const stats = parseWhatsAppChat(text);
+      if (!stats) {
+        setWaStatus("Format file .txt WhatsApp belum dikenali.");
+        return;
+      }
+      setDraft((prev) => ({
+        ...prev,
+        recipientName: stats.partnerName || prev.recipientName,
+        payload: {
+          ...prev.payload,
+          chatStats: stats,
+          windowNote: `${stats.totalMessages.toLocaleString("id-ID")} pesan dalam ${stats.streakDays} hari tanpa putus — dan ${stats.sayangCount.toLocaleString("id-ID")} kali bilang sayang.`,
+          letterBody: `Dari ${stats.dateRange}, kita sudah bertukar ${stats.totalMessages.toLocaleString("id-ID")} pesan selama ${stats.streakDays} hari berturut-turut tanpa putus satu hari pun.\n\nBulan paling seru kita adalah ${stats.bestMonth} (${stats.bestMonthCount.toLocaleString("id-ID")} pesan), dengan ${stats.lateNightCount.toLocaleString("id-ID")} obrolan malam dan ${stats.sayangCount.toLocaleString("id-ID")} kali kata sayang.\n\nTerima kasih sudah selalu jadi rumah paling hangat buat aku. 💛`,
+        },
+      }));
+      setActiveScene("window");
+      setWaStatus(
+        `Berhasil! ${stats.totalMessages.toLocaleString("id-ID")} pesan · ${stats.streakDays} hari streak · ${stats.sayangCount.toLocaleString("id-ID")}x sayang`
+      );
+    };
+    reader.readAsText(file);
+  };
 
   useEffect(() => {
     const loaded = loadDraft(template.slug, template.title[locale]);
@@ -211,6 +242,35 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                   {lang.label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* WhatsApp Chat Auto-Import Card */}
+          <div className="rounded-3xl border-2 border-dashed border-violet-brand/35 bg-gradient-to-r from-[#f6f0ff] to-[#fff5fa] p-4 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="font-display text-xs font-black text-plum">
+                  💬 Import Chat WhatsApp (.txt) — Auto-isi Rekap!
+                </p>
+                <p className="mt-0.5 text-[11px] text-plum/70">
+                  100% diproses lokal di browser (privasi aman). Otomatis hitung total pesan, streak, & kata sayang.
+                </p>
+                {waStatus && (
+                  <p className="mt-1.5 text-[11px] font-bold text-violet-brand">
+                    ✨ {waStatus}
+                  </p>
+                )}
+              </div>
+              <label className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full bg-plum px-4 py-2 font-display text-xs font-bold text-white hover:bg-violet-brand transition-colors cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                Pilih chat.txt
+                <input
+                  type="file"
+                  accept=".txt"
+                  onChange={handleWhatsAppImport}
+                  className="hidden"
+                />
+              </label>
             </div>
           </div>
 

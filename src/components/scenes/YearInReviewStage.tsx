@@ -5,8 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { GiftRecord } from "@/lib/gift-storage";
 import { soundEngine } from "@/lib/sound";
 
-const TRIVIA_OPTIONS = ["108 kali", "312 kali", "520 kali"];
-
 export function YearInReviewStage({
   gift,
   onComplete,
@@ -17,6 +15,18 @@ export function YearInReviewStage({
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [pickedTrivia, setPickedTrivia] = useState<string | null>(null);
   const [fireworksFired, setFireworksFired] = useState(false);
+
+  const stats = gift.payload.chatStats;
+  const targetCount = stats?.sayangCount || 312;
+  const targetLabel = stats ? "sayang" : "kangen";
+  const optLow = Math.max(12, Math.round(targetCount * 0.45));
+  const optHigh = Math.round(targetCount * 1.45);
+  const triviaOptions = [
+    `${optLow.toLocaleString("id-ID")} kali`,
+    `${targetCount.toLocaleString("id-ID")} kali`,
+    `${optHigh.toLocaleString("id-ID")} kali`,
+  ];
+  const correctOpt = triviaOptions[1];
 
   return (
     <motion.div
@@ -49,13 +59,17 @@ export function YearInReviewStage({
             className="w-full rounded-[28px] border-[3px] border-white bg-[#e9dff8] p-6 text-plum shadow-2xl"
           >
             <span className="sticker-pill inline-block rotate-2 rounded-full bg-[#ffd978] px-3 py-0.5 font-display text-[11px] font-black text-plum">
-              REKAP KITA · 2026
+              {stats ? `${stats.streakDays} HARI TANPA PUTUS` : "REKAP KITA · 2026"}
             </span>
             <h3 className="heading-rubik mt-4 text-3xl font-black leading-tight">
-              Tahun ini, kita…
+              {stats
+                ? `${stats.totalMessages.toLocaleString("id-ID")} pesan.`
+                : "Tahun ini, kita…"}
             </h3>
             <p className="mt-3 text-xs font-medium text-plum/80 leading-relaxed">
-              {gift.payload.windowNote}
+              {stats
+                ? `${stats.dateRange} · ${stats.lateNightCount.toLocaleString("id-ID")} chat malam & ${stats.stickerCount.toLocaleString("id-ID")} stiker dikirim berdua.`
+                : gift.payload.windowNote}
             </p>
             <button
               type="button"
@@ -84,16 +98,16 @@ export function YearInReviewStage({
             </p>
             <div className="my-3 rounded-2xl bg-[#fffdf8] p-4 shadow-sm -rotate-1">
               <p className="heading-rubik text-4xl font-black text-[#5b3df5]">
-                {pickedTrivia ? "312×" : "???"}
+                {pickedTrivia ? `${targetCount.toLocaleString("id-ID")}×` : "???"}
               </p>
               <p className="mt-1 text-xs font-bold text-plum/80">
-                Berapa kali aku bilang kangen tahun ini?
+                Berapa kali kata “{targetLabel}” muncul di chat kita?
               </p>
             </div>
 
             {!pickedTrivia ? (
               <div className="mt-3 flex flex-col gap-2">
-                {TRIVIA_OPTIONS.map((opt) => (
+                {triviaOptions.map((opt) => (
                   <button
                     key={opt}
                     type="button"
@@ -114,9 +128,9 @@ export function YearInReviewStage({
                 className="mt-3 space-y-3"
               >
                 <p className="text-xs font-bold text-plum">
-                  {pickedTrivia === "312 kali"
-                    ? "🎯 Tepat banget! Hampir tiap hari ya."
-                    : "😄 Jawabannya 312 kali — hampir tiap hari!"}
+                  {pickedTrivia === correctOpt
+                    ? `🎯 Tepat banget! ${correctOpt} kita bilang ${targetLabel}.`
+                    : `😄 Jawabannya ${correctOpt}! Nggak pernah bosan ya.`}
                 </p>
                 <button
                   type="button"
@@ -126,14 +140,14 @@ export function YearInReviewStage({
                   }}
                   className="w-full rounded-full bg-plum py-2.5 font-display text-xs font-black text-white cursor-pointer"
                 >
-                  Lihat momen #1 kita →
+                  Lihat bulan paling seru →
                 </button>
               </motion.div>
             )}
           </motion.div>
         )}
 
-        {/* Slide 2: Top #1 Moment */}
+        {/* Slide 2: Top #1 Moment / Best Month */}
         {step === 2 && (
           <motion.div
             key="r2"
@@ -143,16 +157,20 @@ export function YearInReviewStage({
             className="w-full rounded-[28px] border-[3px] border-white bg-[#4636a8] p-6 text-white shadow-2xl"
           >
             <span className="inline-block rounded-full bg-[#ffd978] px-3 py-0.5 font-display text-xs font-black text-plum">
-              MOMEN TERBAIK #1
+              {stats ? `BULAN PALING SERU` : "MOMEN TERBAIK #1"}
             </span>
-            <p className="heading-rubik mt-4 text-5xl font-black text-[#ffd978]">
-              #1
+            <p className="heading-rubik mt-4 text-3xl font-black text-[#ffd978]">
+              {stats ? stats.bestMonth : "#1"}
             </p>
-            <p className="mt-3 font-editorial text-lg font-bold leading-snug">
-              Waktu bareng {gift.recipientName || "Kamu"} tanpa buru-buru.
+            <p className="mt-3 font-editorial text-base font-bold leading-snug">
+              {stats
+                ? `${stats.bestMonthCount.toLocaleString("id-ID")} pesan dalam sebulan — paling ramai jam ${stats.peakHour}!`
+                : `Waktu bareng ${gift.recipientName || "Kamu"} tanpa buru-buru.`}
             </p>
             <p className="mt-2 text-xs text-white/80">
-              Bulan favorit: semua bulan yang ada kamu di dalamnya.
+              {stats
+                ? `Hari paling heboh: ${stats.busiestDay} (${stats.busiestDayCount.toLocaleString("id-ID")} pesan dalam sehari!).`
+                : "Bulan favorit: semua bulan yang ada kamu di dalamnya."}
             </p>
             <button
               type="button"
@@ -175,7 +193,6 @@ export function YearInReviewStage({
             animate={{ opacity: 1 }}
             className="relative w-full overflow-hidden rounded-[28px] border-2 border-white/25 bg-[#0d0a26] p-6 pb-8 text-white shadow-2xl"
           >
-            {/* Moon & twinkling stars */}
             <span className="absolute right-6 top-5 h-8 w-8 rounded-full bg-[#fff2c2] shadow-[0_0_24px_#ffd978]" />
             {[15, 35, 55, 72, 24, 82].map((l, idx) => (
               <span
@@ -185,7 +202,6 @@ export function YearInReviewStage({
               />
             ))}
 
-            {/* Animated Firework Bursts */}
             {fireworksFired && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
@@ -216,7 +232,6 @@ export function YearInReviewStage({
                 : "Nyalakan kembang api untuk menyambut tahun baru kita."}
             </p>
 
-            {/* City Skyline Silhouette */}
             <div className="mt-6 flex items-end justify-center gap-1 opacity-75">
               {[28, 46, 36, 56, 40, 50, 30].map((h, i) => (
                 <div
