@@ -47,6 +47,7 @@ export type ThemeStyle =
   | "rekap"
   | "cake"
   | "receipt"
+  | "bouquet"
   | "piggy"
   | "pixel"
   | "album"
@@ -171,7 +172,7 @@ export const TEMPLATES: GiftTemplate[] = [
     accent: "#ff5fa2",
     secondary: "#ffd978",
     motif: "bouquet",
-    themeStyle: "letter",
+    themeStyle: "bouquet",
   },
   {
     slug: "kue-ulang-tahun",
@@ -349,7 +350,7 @@ export const TEMPLATES: GiftTemplate[] = [
     accent: "#d95f87",
     secondary: "#9ef0c8",
     motif: "bouquet",
-    themeStyle: "letter",
+    themeStyle: "bouquet",
   },
   {
     slug: "musim-hujan",
