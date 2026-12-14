@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTemplateBySlug, TEMPLATES } from "@/data/templates";
@@ -8,7 +9,7 @@ export function generateStaticParams() {
   return TEMPLATES.map((t) => ({ slug: t.slug }));
 }
 
-export default async function DemoPage({
+async function DemoContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -24,7 +25,6 @@ export default async function DemoPage({
 
   return (
     <div className="relative min-h-screen w-full">
-      {/* Floating Demo Helper Bar */}
       <div className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-plum/85 px-3 py-1.5 text-white backdrop-blur-md shadow-xl">
         <Link
           href={`/template/${template.slug}`}
@@ -47,5 +47,23 @@ export default async function DemoPage({
         fullScreen
       />
     </div>
+  );
+}
+
+export default function DemoPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#2b1d52] text-sm font-bold text-[#ffd978]">
+          Memuat demo...
+        </div>
+      }
+    >
+      <DemoContent params={params} />
+    </Suspense>
   );
 }
