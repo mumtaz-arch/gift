@@ -156,6 +156,24 @@ class SoundEngine {
     const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
     notes.forEach((n, i) => this.playMusicBoxNote(n, i * 0.075, 0.55, 0.065));
   }
+
+  public cardFlip() {
+    this.playFilteredNoise(0.14, 1400, 0.055, "bandpass");
+    this.playMusicBoxNote(587.33, 0.02, 0.1, 0.04);
+  }
+
+  public countdownTick() {
+    this.playMusicBoxNote(880, 0, 0.12, 0.07);
+  }
+
+  public fireworkBoom() {
+    // Low thump + shimmering crackle
+    this.playFilteredNoise(0.32, 320, 0.1, "lowpass");
+    setTimeout(() => {
+      this.playFilteredNoise(0.26, 2600, 0.06, "highpass");
+      this.sparkle();
+    }, 90);
+  }
 }
 
 export const soundEngine = new SoundEngine();
