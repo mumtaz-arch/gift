@@ -9,23 +9,26 @@ import type {
   GiftRecord,
 } from "@/lib/gift-storage";
 import { soundEngine } from "@/lib/sound";
+import { BotanicalFlowerSvg, TinBucketSvg } from "./BotanicalFlowerSvg";
 
 export type BouquetPhase = "shop" | "make" | "wrap" | "midnight";
 
 const PAPER_SWATCHES: Record<
   BouquetPaperColor,
-  { main: string; fold: string; border: string; ribbonBg: string; ribbonFg: string }
+  { main: string; fold: string; back: string; border: string; ribbonBg: string; ribbonFg: string }
 > = {
   kraft: {
-    main: "#c59b6d",
-    fold: "#b08456",
-    border: "#e5cba8",
+    main: "#c89f72",
+    fold: "#b38759",
+    back: "#9e7448",
+    border: "#e8cfa9",
     ribbonBg: "#fdf8ee",
     ribbonFg: "#4a2e1c",
   },
   blush: {
     main: "#f2b8cb",
     fold: "#e49cb5",
+    back: "#cf839e",
     border: "#ffe4ed",
     ribbonBg: "#ffffff",
     ribbonFg: "#7d2944",
@@ -33,6 +36,7 @@ const PAPER_SWATCHES: Record<
   milk: {
     main: "#f7f3eb",
     fold: "#eae2d4",
+    back: "#dbd1bf",
     border: "#ffffff",
     ribbonBg: "#7d2932",
     ribbonFg: "#ffffff",
@@ -40,6 +44,7 @@ const PAPER_SWATCHES: Record<
   black: {
     main: "#2a2730",
     fold: "#1c1a21",
+    back: "#131117",
     border: "#494354",
     ribbonBg: "#ffd978",
     ribbonFg: "#2b1d52",
@@ -47,6 +52,7 @@ const PAPER_SWATCHES: Record<
   lilac: {
     main: "#cbb7f7",
     fold: "#b49be8",
+    back: "#9a7fd4",
     border: "#efe8ff",
     ribbonBg: "#ffffff",
     ribbonFg: "#3d2478",
@@ -54,6 +60,7 @@ const PAPER_SWATCHES: Record<
   sage: {
     main: "#a9c4a3",
     fold: "#90b089",
+    back: "#789970",
     border: "#e2f0df",
     ribbonBg: "#fdf8ee",
     ribbonFg: "#2c4727",
@@ -72,7 +79,6 @@ export function BouquetShopStage({
   const [phase, setPhase] = useState<BouquetPhase>(initialPhase);
   const [doorEntered, setDoorEntered] = useState(false);
 
-  // Make bouquet state
   const stems: BouquetStem[] =
     gift.payload.bouquetStems && gift.payload.bouquetStems.length > 0
       ? gift.payload.bouquetStems
@@ -95,6 +101,14 @@ export function BouquetShopStage({
           },
           {
             id: "st3",
+            flower: "Lili Putih",
+            emoji: "🪷",
+            color: "#f4ede0",
+            meaning: "Cintaku tulus untukmu",
+            memory: "Terima kasih sudah menerima aku apa adanya.",
+          },
+          {
+            id: "st4",
             flower: "Tulip Pink",
             emoji: "🌷",
             color: "#ff7eb3",
@@ -102,7 +116,15 @@ export function BouquetShopStage({
             memory: "Nggak pernah bosan ngobrol sampai tengah malam.",
           },
           {
-            id: "st4",
+            id: "st5",
+            flower: "Lavender",
+            emoji: "🪻",
+            color: "#9d7cf2",
+            meaning: "Tenang di dekatmu",
+            memory: "Di dekatmu, dunia yang berisik mendadak tenang.",
+          },
+          {
+            id: "st6",
             flower: "Baby's Breath",
             emoji: "🤍",
             color: "#ffffff",
@@ -113,7 +135,7 @@ export function BouquetShopStage({
 
   const [placedStemIds, setPlacedStemIds] = useState<string[]>([]);
   const [activeStem, setActiveStem] = useState<BouquetStem | null>(null);
-  const [stemSubStep, setStemSubStep] = useState<"bucket" | "trim" | "memory">("bucket");
+  const [stemSubStep, setStemSubStep] = useState<"bucket" | "trim" | "drop" | "memory">("bucket");
   const [snipped, setSnipped] = useState(false);
 
   // Wrap & ribbon state
@@ -153,12 +175,17 @@ export function BouquetShopStage({
     soundEngine.scissorsSnip();
     setSnipped(true);
     setTimeout(() => {
-      soundEngine.sparkle();
-      setPlacedStemIds((prev) =>
-        prev.includes(activeStem.id) ? prev : [...prev, activeStem.id]
-      );
-      setStemSubStep("memory");
-    }, 380);
+      setStemSubStep("drop");
+    }, 420);
+  };
+
+  const handleDropIntoVase = () => {
+    if (!activeStem) return;
+    soundEngine.sparkle();
+    setPlacedStemIds((prev) =>
+      prev.includes(activeStem.id) ? prev : [...prev, activeStem.id]
+    );
+    setStemSubStep("memory");
   };
 
   const handleNextAfterMemory = () => {
@@ -203,8 +230,7 @@ export function BouquetShopStage({
     }
   };
 
-  // Compute digital clock display from 23.57:00 to 00.00:00
-  const totalSec = Math.round((midnightProgress / 100) * 180); // 3 minutes = 180s
+  const totalSec = Math.round((midnightProgress / 100) * 180);
   const clockDisplay =
     totalSec >= 180
       ? "00.00:00"
@@ -229,9 +255,7 @@ export function BouquetShopStage({
             className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden"
           >
             {!doorEntered ? (
-              /* Storybook Dewdrop Florist Storefront */
               <div className="relative flex h-full w-full flex-col items-center justify-between bg-gradient-to-b from-[#7fa07c] via-[#678764] to-[#466144] px-5 pt-0 pb-7 text-center">
-                {/* Sage & Cream Striped Awning */}
                 <div
                   className="h-14 w-[112%] border-b-4 border-[#fdf8ee] shadow-md"
                   style={{
@@ -240,14 +264,12 @@ export function BouquetShopStage({
                   }}
                 />
 
-                {/* Wooden Signboard */}
                 <div className="rounded-xl border-2 border-[#fdf8ee] bg-[#4a3222] px-5 py-2 shadow-lg">
                   <p className="font-editorial text-lg font-bold text-[#ffd978]">
                     Dewdrop Florist
                   </p>
                 </div>
 
-                {/* Interactive Glass Shop Door */}
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.02 }}
@@ -258,10 +280,14 @@ export function BouquetShopStage({
                   }}
                   className="relative flex h-64 w-48 flex-col items-center justify-between rounded-t-[80px] border-[6px] border-[#fdf8ee] bg-gradient-to-b from-[#d8ebff]/35 via-[#f7e7cf]/30 to-[#3d291a]/50 p-5 shadow-2xl cursor-pointer"
                 >
-                  <span className="mt-4 rounded-md border border-white bg-[#c9344c] px-3 py-0.5 font-display text-[11px] font-black tracking-widest text-white shadow">
+                  <span className="mt-3 rounded-md border border-white bg-[#c9344c] px-3 py-0.5 font-display text-[11px] font-black tracking-widest text-white shadow">
                     OPEN
                   </span>
-                  <div className="text-4xl drop-shadow">💐</div>
+                  <div className="flex items-end -space-x-4">
+                    <BotanicalFlowerSvg flower="Mawar Merah" className="w-12 h-16 -rotate-12" />
+                    <BotanicalFlowerSvg flower="Bunga Matahari" className="w-14 h-20" />
+                    <BotanicalFlowerSvg flower="Tulip Pink" className="w-12 h-16 rotate-12" />
+                  </div>
                   <div className="rounded-lg bg-[#241b16]/85 px-3 py-1.5 text-[10px] font-bold text-[#ffd978]">
                     Hari ini: 1 pesanan spesial ♥
                   </div>
@@ -279,7 +305,6 @@ export function BouquetShopStage({
                 </button>
               </div>
             ) : (
-              /* Inside Shop + Order Slip on Wooden Counter */
               <motion.div
                 initial={{ opacity: 0, scale: 1.04 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -297,7 +322,6 @@ export function BouquetShopStage({
                   Selamat datang, {gift.recipientName || "Kamu"}.
                 </p>
 
-                {/* Lined Cream Order Slip */}
                 <motion.div
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
@@ -345,16 +369,15 @@ export function BouquetShopStage({
           </motion.div>
         )}
 
-        {/* PHASE 2: MAKE THE BOUQUET (PULL -> CUTTING MAT SCISSORS -> VASE & MEMORY) */}
+        {/* PHASE 2: MAKE THE BOUQUET (TIN BUCKETS -> CUTTING MAT -> DRAG INTO GLASS VASE -> MEMORY) */}
         {phase === "make" && (
           <motion.div
             key="bouquet-make"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="relative flex h-full w-full flex-col items-center justify-between px-4 pt-12 pb-6 text-center"
+            className="relative flex h-full w-full flex-col items-center justify-between px-4 pt-12 pb-5 text-center"
           >
-            {/* Hand-painted florist interior with gradual dusk tinting */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/scenes/florist-interior.jpg"
@@ -364,11 +387,11 @@ export function BouquetShopStage({
             <div
               className="pointer-events-none absolute inset-0 transition-colors duration-700"
               style={{
-                backgroundColor: `rgba(26, 16, 38, ${0.22 + (placedStemIds.length / stems.length) * 0.25})`,
+                backgroundColor: `rgba(26, 16, 38, ${0.24 + (placedStemIds.length / stems.length) * 0.25})`,
               }}
             />
 
-            {/* Top Progress Pill: STEM X/6 + dots */}
+            {/* Top Progress Pill: STEM X/6 */}
             <div className="relative z-10 flex items-center gap-2 rounded-full bg-plum/85 px-4 py-1.5 backdrop-blur-sm shadow">
               <span className="font-display text-[11px] font-black tracking-wider text-[#ffd978]">
                 TANGKAI {Math.min(placedStemIds.length + (stemSubStep === "memory" ? 0 : 1), stems.length)}/{stems.length}
@@ -385,13 +408,13 @@ export function BouquetShopStage({
               </div>
             </div>
 
-            {/* SUB-STEP A: PICK STEM FROM GALVANIZED BUCKETS */}
+            {/* SUB-STEP A: 2-TIER SHELF OF GALVANIZED TIN BUCKETS WITH BOTANICAL STEMS */}
             {stemSubStep === "bucket" && (
-              <div className="relative z-10 my-auto w-full max-w-[300px] space-y-3">
-                <p className="rounded-full bg-black/45 px-3 py-1 font-display text-[11px] font-bold text-[#fff8ec] inline-block">
+              <div className="relative z-10 my-auto w-full max-w-[305px] space-y-2.5">
+                <p className="rounded-full bg-black/50 px-3.5 py-1 font-display text-[11px] font-bold text-[#fff8ec] inline-block">
                   Tarik / ketuk tangkai dari ember ↑
                 </p>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-3 gap-2">
                   {stems.map((stem) => {
                     const done = placedStemIds.includes(stem.id);
                     return (
@@ -399,21 +422,18 @@ export function BouquetShopStage({
                         key={stem.id}
                         type="button"
                         disabled={done}
-                        whileHover={!done ? { y: -4 } : {}}
-                        whileTap={!done ? { scale: 0.95 } : {}}
+                        whileHover={!done ? { y: -5 } : {}}
+                        whileTap={!done ? { scale: 0.94 } : {}}
                         onClick={() => handleSelectBucket(stem)}
-                        className={`flex flex-col items-center rounded-2xl border-2 p-2.5 transition-all cursor-pointer ${
+                        className={`flex flex-col items-center rounded-2xl border-2 p-2 transition-all cursor-pointer ${
                           done
-                            ? "border-white/20 bg-black/35 opacity-55"
-                            : "border-white bg-[#fcf7ea] text-plum shadow-lg"
+                            ? "border-white/15 bg-black/30 opacity-50"
+                            : "border-white/80 bg-[#fcf7ea]/95 text-plum shadow-lg"
                         }`}
                       >
-                        <span className="text-2xl">{stem.emoji}</span>
-                        <span className="mt-0.5 font-display text-[11px] font-black leading-tight">
+                        <TinBucketSvg flower={stem.flower} done={done} />
+                        <span className="mt-1 font-display text-[10px] font-black leading-tight text-plum">
                           {stem.flower}
-                        </span>
-                        <span className="text-[10px] font-medium opacity-70 truncate max-w-full">
-                          {done ? "✓ Di vas" : stem.meaning}
                         </span>
                       </motion.button>
                     );
@@ -422,7 +442,7 @@ export function BouquetShopStage({
               </div>
             )}
 
-            {/* SUB-STEP B: DARK GREEN GRIDDED CUTTING MAT + DRAGGABLE RED SCISSORS */}
+            {/* SUB-STEP B: DARK GREEN GRIDDED CUTTING MAT + BOTANICAL STEM + RED SCISSORS */}
             {stemSubStep === "trim" && activeStem && (
               <motion.div
                 initial={{ y: 40, opacity: 0 }}
@@ -438,18 +458,15 @@ export function BouquetShopStage({
                   ALAS POTONG · {activeStem.flower.toUpperCase()}
                 </p>
 
-                {/* Horizontal Stem + Vertical Dashed Trim Line + Draggable Red Scissors */}
-                <div className="relative my-6 flex h-32 items-center justify-center">
-                  {/* Dashed trim line */}
-                  <span className="pointer-events-none absolute inset-y-2 right-14 border-r-2 border-dashed border-[#ffd978]" />
+                <div className="relative my-5 flex h-32 items-center justify-center">
+                  <span className="pointer-events-none absolute inset-y-2 right-12 border-r-2 border-dashed border-[#ffd978]" />
 
-                  {/* Flower + Horizontal Stem */}
-                  <div className="flex items-center">
-                    <span className="text-4xl drop-shadow">{activeStem.emoji}</span>
-                    <span className="h-2.5 w-24 rounded-l-full bg-[#4ca66b]" />
-                    <motion.span
-                      animate={snipped ? { x: 24, y: 26, rotate: 35, opacity: 0 } : {}}
-                      className="h-2.5 w-10 rounded-r-full bg-[#3a8754]"
+                  <div className="mr-4">
+                    <BotanicalFlowerSvg
+                      flower={activeStem.flower}
+                      horizontal
+                      trimmed={snipped}
+                      className="w-44 h-16 drop-shadow"
                     />
                   </div>
 
@@ -459,11 +476,11 @@ export function BouquetShopStage({
                     drag="y"
                     dragConstraints={{ top: 0, bottom: 72 }}
                     onDragEnd={(_, info) => {
-                      if (info.offset.y >= 28) handleSnip();
+                      if (info.offset.y >= 26) handleSnip();
                     }}
                     onClick={handleSnip}
                     whileHover={{ scale: 1.08 }}
-                    className="absolute right-8 top-0 z-20 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-[#d9383a] text-white shadow-xl cursor-grab active:cursor-grabbing touch-none"
+                    className="absolute right-6 top-0 z-20 flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-[#d9383a] text-white shadow-xl cursor-grab active:cursor-grabbing touch-none"
                     aria-label="Geser gunting untuk memotong tangkai"
                   >
                     <Scissors className="w-5 h-5 rotate-90" />
@@ -480,14 +497,59 @@ export function BouquetShopStage({
               </motion.div>
             )}
 
-            {/* SUB-STEP C: STEM MEMORY CARD */}
+            {/* SUB-STEP C: DRAG TRIMMED STEM DOWN INTO CLEAR GLASS VASE */}
+            {stemSubStep === "drop" && activeStem && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="relative z-10 my-auto flex flex-col items-center gap-4"
+              >
+                <p className="rounded-full bg-black/55 px-4 py-1 font-display text-xs font-extrabold text-[#ffd978]">
+                  Geser tangkai masuk ke dalam vas ↓
+                </p>
+
+                <motion.button
+                  type="button"
+                  drag="y"
+                  dragConstraints={{ top: 0, bottom: 95 }}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.y >= 34) handleDropIntoVase();
+                  }}
+                  onClick={handleDropIntoVase}
+                  whileHover={{ scale: 1.08 }}
+                  className="z-20 cursor-grab active:cursor-grabbing touch-none"
+                >
+                  <BotanicalFlowerSvg
+                    flower={activeStem.flower}
+                    trimmed
+                    className="w-16 h-24 drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+                  />
+                </motion.button>
+
+                {/* Clear Glass Vase Target */}
+                <button
+                  type="button"
+                  onClick={handleDropIntoVase}
+                  className="relative flex h-24 w-24 items-end justify-center rounded-b-3xl rounded-t-lg border-[3px] border-white/75 bg-white/20 backdrop-blur-xs shadow-xl cursor-pointer"
+                >
+                  <span className="h-12 w-full rounded-b-[20px] bg-sky-200/35" />
+                  <span className="absolute bottom-2 font-display text-[10px] font-black text-white">
+                    VAS KACA
+                  </span>
+                </button>
+              </motion.div>
+            )}
+
+            {/* SUB-STEP D: STEM MEMORY CARD */}
             {stemSubStep === "memory" && activeStem && (
               <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 className="relative z-10 my-auto w-full max-w-[285px] rounded-[26px] border-[3px] border-white bg-[#fcf7ea] p-5 text-plum shadow-2xl"
               >
-                <span className="text-3xl">{activeStem.emoji}</span>
+                <div className="flex justify-center">
+                  <BotanicalFlowerSvg flower={activeStem.flower} trimmed className="w-12 h-16" />
+                </div>
                 <p className="mt-1 font-display text-xs font-black uppercase tracking-wider text-violet-brand">
                   {activeStem.flower} · “{activeStem.meaning}”
                 </p>
@@ -511,27 +573,19 @@ export function BouquetShopStage({
                 >
                   {placedStemIds.length >= stems.length
                     ? "Waktunya bungkus buket →"
-                    : "Masukkan ke vas & lanjut →"}
+                    : "Lanjut tangkai berikutnya →"}
                 </button>
               </motion.div>
             )}
 
-            {/* Bottom Vase Counter */}
-            <div className="relative z-10 flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold backdrop-blur-sm">
-              <span>🏺 Vas:</span>
-              {placedStemIds.length === 0 ? (
-                <span className="opacity-70">masih kosong</span>
-              ) : (
-                placedStemIds.map((id) => {
-                  const st = stems.find((s) => s.id === id);
-                  return <span key={id}>{st?.emoji}</span>;
-                })
-              )}
+            {/* Bottom Clear Glass Vase Showing Collected Botanical Stems */}
+            <div className="relative z-10 flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-bold backdrop-blur-sm">
+              <span>Vas kaca: {placedStemIds.length}/{stems.length} tangkai</span>
             </div>
           </motion.div>
         )}
 
-        {/* PHASE 3: WRAP & RIBBON (LEFT SWIPE -> RIGHT SWIPE -> TIE RIBBON) */}
+        {/* PHASE 3: WRAP & RIBBON (BOTANICAL CONE BOUQUET + DIAGONAL PAPER FOLDS + SATIN RIBBON) */}
         {phase === "wrap" && (
           <motion.div
             key="bouquet-wrap"
@@ -554,25 +608,53 @@ export function BouquetShopStage({
               </p>
             </div>
 
-            {/* Interactive Bouquet + Draggable Left/Right Kraft Flaps + Ribbon */}
-            <div className="relative z-10 flex h-64 w-64 items-center justify-center">
-              {/* Bouquet Stems Cluster */}
-              <div className="relative z-10 flex flex-col items-center">
-                <div className="flex flex-wrap justify-center gap-1 max-w-[140px] text-4xl drop-shadow-lg">
-                  {stems.slice(0, 6).map((s) => (
-                    <span key={s.id}>{s.emoji}</span>
-                  ))}
-                </div>
-                <div className="h-24 w-10 rounded-b-xl bg-[#4a8f5c]/90 -mt-2" />
+            {/* Layered Botanical Cone Bouquet */}
+            <div className="relative z-10 flex h-72 w-72 items-center justify-center">
+              {/* Back Paper Cone Sheet */}
+              <svg
+                viewBox="0 0 220 260"
+                className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-2xl"
+                aria-hidden="true"
+              >
+                <path
+                  d="M42 78 L110 28 L178 78 L128 242 L92 242 Z"
+                  fill={paper.back}
+                  stroke={paper.border}
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              {/* Fanned 6-Stem Botanical Flowers Peeking Out of the Cone */}
+              <div className="relative z-10 -mt-16 flex items-end justify-center">
+                {stems.slice(0, 6).map((s, idx) => {
+                  const rot = (idx - 2.5) * 14;
+                  const ty = Math.abs(idx - 2.5) * 6;
+                  return (
+                    <div
+                      key={s.id}
+                      style={{
+                        transform: `rotate(${rot}deg) translateY(${ty}px)`,
+                      }}
+                      className="-mx-4"
+                    >
+                      <BotanicalFlowerSvg
+                        flower={s.flower}
+                        trimmed
+                        className="w-16 h-24 drop-shadow"
+                      />
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Left Wrapping Flap (Swipe Right) */}
+              {/* Left Diagonal Wrapping Flap (Drag Right) */}
               <motion.button
                 type="button"
                 drag={!leftFolded ? "x" : false}
                 dragConstraints={{ left: 0, right: 64 }}
                 onDragEnd={(_, info) => {
-                  if (info.offset.x >= 28 && !leftFolded) {
+                  if (info.offset.x >= 26 && !leftFolded) {
                     soundEngine.paperFold();
                     setLeftFolded(true);
                   }
@@ -585,26 +667,27 @@ export function BouquetShopStage({
                 }}
                 animate={
                   leftFolded
-                    ? { x: 26, rotate: -14, scale: 1 }
-                    : { x: -24, rotate: -26 }
+                    ? { x: 22, rotate: -18 }
+                    : { x: -24, rotate: -34 }
                 }
                 style={{
                   backgroundColor: paper.main,
                   borderColor: paper.border,
+                  clipPath: "polygon(0 0, 100% 24%, 72% 100%, 16% 100%)",
                 }}
-                className="absolute bottom-3 left-6 z-20 h-36 w-24 rounded-2xl border-[3px] shadow-xl cursor-grab active:cursor-grabbing touch-none flex items-center justify-center text-xs font-black text-white/90"
+                className="absolute bottom-4 left-10 z-20 h-36 w-28 border-t-[3px] shadow-xl cursor-grab active:cursor-grabbing touch-none flex items-center justify-center text-xs font-black text-white/95"
               >
                 {!leftFolded && "Geser →"}
               </motion.button>
 
-              {/* Right Wrapping Flap (Swipe Left) */}
+              {/* Right Diagonal Wrapping Flap (Drag Left) */}
               {leftFolded && (
                 <motion.button
                   type="button"
                   drag={!rightFolded ? "x" : false}
                   dragConstraints={{ left: -64, right: 0 }}
                   onDragEnd={(_, info) => {
-                    if (info.offset.x <= -28 && !rightFolded) {
+                    if (info.offset.x <= -26 && !rightFolded) {
                       soundEngine.paperFold();
                       setRightFolded(true);
                     }
@@ -618,20 +701,21 @@ export function BouquetShopStage({
                   initial={{ x: 40, opacity: 0 }}
                   animate={
                     rightFolded
-                      ? { x: -26, rotate: 14, opacity: 1 }
-                      : { x: 24, rotate: 26, opacity: 1 }
+                      ? { x: -22, rotate: 18, opacity: 1 }
+                      : { x: 24, rotate: 34, opacity: 1 }
                   }
                   style={{
                     backgroundColor: paper.fold,
                     borderColor: paper.border,
+                    clipPath: "polygon(0 24%, 100% 0, 84% 100%, 28% 100%)",
                   }}
-                  className="absolute bottom-3 right-6 z-20 h-36 w-24 rounded-2xl border-[3px] shadow-xl cursor-grab active:cursor-grabbing touch-none flex items-center justify-center text-xs font-black text-white/90"
+                  className="absolute bottom-4 right-10 z-20 h-36 w-28 border-t-[3px] shadow-xl cursor-grab active:cursor-grabbing touch-none flex items-center justify-center text-xs font-black text-white/95"
                 >
                   {!rightFolded && "← Geser"}
                 </motion.button>
               )}
 
-              {/* Tied Personalized Satin Ribbon Banner */}
+              {/* Tied Satin Bow + Personalized Printed Ribbon Banner */}
               {ribbonTied && (
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0 }}
@@ -641,14 +725,13 @@ export function BouquetShopStage({
                     backgroundColor: paper.ribbonBg,
                     color: paper.ribbonFg,
                   }}
-                  className="sticker-pill absolute bottom-12 z-30 -rotate-2 rounded-full px-4 py-1.5 font-hand text-lg font-bold shadow-xl whitespace-nowrap"
+                  className="sticker-pill absolute bottom-14 z-30 -rotate-2 rounded-full px-4 py-1.5 font-hand text-lg font-bold shadow-xl whitespace-nowrap"
                 >
                   🎀 {gift.payload.bouquetRibbonText || `Untuk ${gift.recipientName || "Kamu"}`}
                 </motion.div>
               )}
             </div>
 
-            {/* Bottom Wrap Gesture Prompt */}
             <div className="relative z-10 w-full max-w-[265px]">
               {!leftFolded ? (
                 <button
@@ -708,7 +791,6 @@ export function BouquetShopStage({
             exit={{ opacity: 0 }}
             className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-[#09081b] px-5 pt-14 pb-7 text-center"
           >
-            {/* Hand-painted Midnight Wijaya Kusuma Bloom Background */}
             <motion.img
               src="/scenes/midnight-bloom.jpg"
               alt="Queen of the night midnight bloom"
@@ -720,7 +802,6 @@ export function BouquetShopStage({
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#08071a]/75 via-[#08071a]/25 to-[#08071a]/85" />
 
-            {/* Top Digital Clock (23.57:00 -> 00.00:00) */}
             <div className="relative z-10">
               <span className="inline-block rounded-full border border-white/25 bg-black/45 px-4 py-1 font-mono text-sm font-bold tracking-[0.18em] text-[#ffd978] backdrop-blur-sm">
                 {bloomed ? "✨ MEKAR 00.00" : clockDisplay}
@@ -732,7 +813,6 @@ export function BouquetShopStage({
               </p>
             </div>
 
-            {/* Center Finale Message (Revealed at 00.00) OR Crescent-Moon Hold Ring */}
             {bloomed ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.9, y: 12 }}
@@ -794,7 +874,6 @@ export function BouquetShopStage({
               </div>
             )}
 
-            {/* Bottom Prompt */}
             <div className="relative z-10 w-full max-w-[260px]">
               {bloomed ? (
                 <button
