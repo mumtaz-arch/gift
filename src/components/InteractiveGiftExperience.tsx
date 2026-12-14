@@ -28,6 +28,9 @@ import { ScratchCardStage } from "./scenes/ScratchCardStage";
 import { MemoryRadioStage } from "./scenes/MemoryRadioStage";
 import { TicketFlightStage } from "./scenes/TicketFlightStage";
 import { ClawMachineStage } from "./scenes/ClawMachineStage";
+import { OurLevelsStage } from "./scenes/OurLevelsStage";
+import { PhotoAlbumStage } from "./scenes/PhotoAlbumStage";
+import { JarOfStarsStage } from "./scenes/JarOfStarsStage";
 import { WaxSealStage } from "./scenes/WaxSealStage";
 import { StickerSheetScene } from "./scenes/StickerSheetScene";
 import { AmbientSparkles, SprinkleBurst } from "./ParticleEffects";
@@ -143,7 +146,30 @@ export function getScenesForTemplate(
         { id: "gift", label: "Kado" },
         { id: "window", label: "Mesin capit" },
         { id: "letter", label: "Kapsul emas" },
-        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "level-kita":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Kaset & Level ∞" },
+        { id: "letter", label: "Surat" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "album-foto":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Album foto" },
+        { id: "letter", label: "Surat saku" },
+        { id: "photos", label: "Reels foto" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "toples-bintang":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Toples bintang" },
+        { id: "letter", label: "Surat" },
         { id: "photos", label: "Foto kita" },
         { id: "closing", label: "Lembar stiker" },
       ];
@@ -865,48 +891,21 @@ export function InteractiveGiftExperience({
                     onComplete={() => setScene("letter")}
                   />
                 </div>
+              ) : template.themeStyle === "album" ? (
+                <PhotoAlbumStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
+              ) : template.themeStyle === "jar" ? (
+                <JarOfStarsStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
               ) : template.themeStyle === "pixel" ? (
-                <motion.div
-                  key="pixel-stage"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex h-full w-full flex-col items-center justify-center bg-[#181236] px-6 text-center"
-                >
-                  <p className="font-pixel text-[11px] text-[#9ef0c8] leading-relaxed">
-                    STAGE 1: COLLECT 3 HEARTS
-                  </p>
-                  <div className="my-6 flex items-center gap-3">
-                    {[0, 1, 2].map((i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => {
-                          soundEngine.sparkle();
-                          setPixelHearts((c) => Math.min(3, c + 1));
-                        }}
-                        className={`h-14 w-14 rounded-xl border-2 border-white flex items-center justify-center text-2xl transition-all cursor-pointer ${
-                          i < pixelHearts
-                            ? "bg-[#ff5fa2] scale-105"
-                            : "bg-white/10 hover:bg-white/20"
-                        }`}
-                      >
-                        {i < pixelHearts ? "❤️" : "🤍"}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="font-pixel text-[10px] text-[#ffd978]">
-                    SCORE: {pixelHearts}/3
-                  </p>
-                  {pixelHearts >= 3 && (
-                    <button
-                      type="button"
-                      onClick={() => setScene("seal")}
-                      className="mt-6 rounded-full bg-[#9ef0c8] px-6 py-2.5 font-display text-xs font-black text-plum cursor-pointer"
-                    >
-                      LEVEL CLEAR! LANJUT →
-                    </button>
-                  )}
-                </motion.div>
+                <OurLevelsStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
               ) : (
                 <SealedLetterStage
                   gift={gift}

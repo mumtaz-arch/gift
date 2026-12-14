@@ -51,6 +51,7 @@ export type ThemeStyle =
   | "piggy"
   | "pixel"
   | "album"
+  | "jar"
   | "ticket"
   | "scratch"
   | "radio"
@@ -403,7 +404,7 @@ export const TEMPLATES: GiftTemplate[] = [
     accent: "#3b82f6",
     secondary: "#ffd978",
     motif: "jar",
-    themeStyle: "lamp",
+    themeStyle: "jar",
   },
   {
     slug: "kode-keras",
