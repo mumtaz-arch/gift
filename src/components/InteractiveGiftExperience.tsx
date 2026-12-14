@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import {
   Volume2,
   VolumeX,
@@ -190,11 +190,23 @@ export function InteractiveGiftExperience({
     ? gift.payload.photos
     : [{ id: "empty", url: "", caption: "Kenangan manis kita" }];
 
-  return (
+  // Real draggable ribbon pull-tab motion values
+  const pullY = useMotionValue(0);
+  const lidRotate = useTransform(pullY, [0, 90], [-7, -42]);
+  const lidY = useTransform(pullY, [0, 90], [0, -14]);
+  const strapHeight = useTransform(pullY, [0, 90], [34, 114]);
+
+  useEffect(() => {
+    if (scene === "gift") {
+      pullY.set(0);
+    }
+  }, [scene, unlocked, pullY]);
+
+  const stageFrame = (
     <div
       className={`relative flex flex-col overflow-hidden bg-gradient-to-b ${bgGradient} text-white select-none ${
         fullScreen
-          ? "min-h-screen w-full"
+          ? "h-[100dvh] w-full sm:h-[min(86dvh,760px)] sm:w-[390px] sm:rounded-[40px] sm:border-[6px] sm:border-white/15 sm:shadow-[0_28px_70px_rgba(0,0,0,0.6)]"
           : "h-[640px] w-full rounded-[42px] border-[8px] border-plum shadow-[0_24px_50px_-14px_rgba(43,29,82,0.45)]"
       }`}
     >
@@ -225,17 +237,24 @@ export function InteractiveGiftExperience({
       {/* FULL-BLEED SCENE STAGE */}
       <div className="relative flex flex-1 w-full h-full">
         <AnimatePresence mode="wait">
-          {/* SCENE 0: STARRY NIGHT + BURGUNDY PEEKING BOX + HANGING CREAM TAG */}
+          {/* SCENE 0: GIFT LOCK -> REAL DRAGGABLE PULL-RIBBON UNWRAP */}
           {scene === "gift" && (
             <motion.div
               key="gift"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
-              className={`relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-b ${bgGradient} px-5 py-10 text-center`}
+              className={`relative flex h-full w-full flex-col items-center justify-center px-5 py-10 text-center ${
+                unlocked
+                  ? "bg-gradient-to-b from-[#2e2766] via-[#3c3582] to-[#1d1847]"
+                  : `bg-gradient-to-b ${bgGradient}`
+              }`}
             >
-              {/* Starry Night Motes */}
+              {/* Soft Ambient Radial Glow + Starry Night Motes */}
               <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                {unlocked && (
+                  <span className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c6cff]/25 blur-3xl" />
+                )}
                 {[
                   { l: "12%", t: "14%", s: 2 },
                   { l: "26%", t: "8%", s: 1.5 },
@@ -243,7 +262,7 @@ export function InteractiveGiftExperience({
                   { l: "88%", t: "28%", s: 1.5 },
                   { l: "18%", t: "34%", s: 1.5 },
                   { l: "68%", t: "10%", s: 2 },
-                  { l: "42%", t: "6%", s: 1.5 },
+                  { l: "14%", t: "76%", s: 2 },
                 ].map((star, idx) => (
                   <span
                     key={idx}
@@ -253,183 +272,290 @@ export function InteractiveGiftExperience({
                       width: `${star.s * 2}px`,
                       height: `${star.s * 2}px`,
                     }}
-                    className="absolute rounded-full bg-white/45"
+                    className="absolute rounded-full bg-white/50"
                   />
                 ))}
               </div>
 
-              <div className="relative z-10 flex w-full max-w-[295px] flex-col items-center">
+              {unlocked ? (
+                /* UNLOCKED STATE: CREAM BOX + RED RIBBON + DRAGGABLE PULL RING + SMALL TILTED TAG */
                 <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  key="unlocked-pull-ribbon"
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="relative z-10 flex h-full w-full flex-col items-center justify-between pt-14 pb-6"
                 >
-                  <GiftMascotIcon
-                    variant="burgundy"
-                    className="w-24 h-24 drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
-                  />
-                </motion.div>
+                  <div />
 
-                <span className="h-3.5 w-[1.5px] bg-white/35 -mt-1.5" />
+                  {/* Center Interactive Gift Box with Draggable Right-Side Pull Ribbon */}
+                  <div className="relative flex flex-col items-center">
+                    <div className="relative h-40 w-44 flex items-end justify-center">
+                      {/* Animated Tilting Lid (rotates wider as you drag the red ring down!) */}
+                      <motion.div
+                        style={{ rotate: lidRotate, y: lidY }}
+                        className="absolute top-3 left-5 z-20 origin-bottom-left"
+                      >
+                        <svg width="132" height="44" viewBox="0 0 132 44" fill="none">
+                          {/* Red Bow */}
+                          <path
+                            d="M66 15 C54 15 44 6 49 2 C54 -1 63 7 66 15 Z"
+                            fill="#e0473c"
+                            stroke="#ffffff"
+                            strokeWidth="2.5"
+                          />
+                          <path
+                            d="M66 15 C78 15 88 6 83 2 C78 -1 69 7 66 15 Z"
+                            fill="#e0473c"
+                            stroke="#ffffff"
+                            strokeWidth="2.5"
+                          />
+                          {/* Cream Lid */}
+                          <rect
+                            x="6"
+                            y="14"
+                            width="120"
+                            height="24"
+                            rx="7"
+                            fill="#fdf8ee"
+                            stroke="#ffffff"
+                            strokeWidth="4"
+                          />
+                          {/* Red Ribbon on Lid */}
+                          <rect x="57" y="14" width="18" height="24" fill="#e0473c" />
+                        </svg>
+                      </motion.div>
 
-                <div className="relative w-full rounded-[28px] bg-[#fdf8ee] px-5 pt-4 pb-5 text-plum shadow-[0_18px_36px_rgba(0,0,0,0.38)]">
-                  <span className="mx-auto mb-2.5 block h-3 w-3 rounded-full border-2 border-[#d4cab7] bg-[#151e30]" />
+                      {/* Box Body with Peeking Eyes & Mini Preview Cards inside */}
+                      <div className="relative z-10 h-28 w-32 rounded-[18px] border-[4px] border-white bg-[#fdf8ee] shadow-[0_18px_34px_rgba(0,0,0,0.35)] overflow-visible">
+                        {/* Dark peeking interior gap */}
+                        <div className="absolute -top-5 inset-x-1.5 h-8 rounded-t-xl bg-[#191534] flex items-center justify-between px-3 overflow-hidden">
+                          {/* Cute squinting/happy peeking eyes */}
+                          <div className="flex gap-2 pt-1">
+                            <span className="h-2.5 w-3.5 rounded-t-full border-t-[2.5px] border-white" />
+                            <span className="h-2.5 w-3.5 rounded-t-full border-t-[2.5px] border-white" />
+                          </div>
+                          {/* Tiny colorful peeking memory cards */}
+                          <div className="flex -space-x-1 pt-0.5">
+                            <span className="h-6 w-4 -rotate-6 rounded-[3px] bg-[#4636a8] border border-white/70" />
+                            <span className="h-6 w-4 rotate-6 rounded-[3px] bg-[#ffd978] border border-white/70" />
+                          </div>
+                        </div>
+                        {/* Vertical Red Ribbon on Box */}
+                        <span className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-[#e0473c]" />
+                      </div>
 
-                  <p className="heading-rubik text-xl font-black text-plum">
-                    Untuk {gift.recipientName || "Kamu"}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-medium text-plum/60">
-                    dari {gift.senderName || "Seseorang"} ·{" "}
-                    {!unlocked && gift.lockType !== "none"
-                      ? usePatternLock
-                        ? "gambar pola buka"
-                        : "masukkan kode buka"
-                      : "siap dibuka!"}
-                  </p>
-
-                  {!unlocked && usePatternLock && (
-                    <div className="mt-4">
-                      <p className="mb-2.5 text-[11px] font-bold text-violet-brand">
-                        Ketuk 4 titik pola ({patternNodes.length}/4)
-                      </p>
-                      <div className="mx-auto grid w-36 grid-cols-3 gap-4">
-                        {Array.from({ length: 9 }).map((_, idx) => {
-                          const active = patternNodes.includes(idx);
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => handlePatternDot(idx)}
-                              className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all cursor-pointer ${
-                                active
-                                  ? "border-plum bg-[#ffd978] scale-110"
-                                  : "border-plum/20 bg-[#f0e9db] hover:border-plum/50"
-                              }`}
-                            >
-                              <span
-                                className={`h-2 w-2 rounded-full ${
-                                  active ? "bg-plum" : "bg-plum/40"
-                                }`}
-                              />
-                            </button>
-                          );
-                        })}
+                      {/* DRAGGABLE RED RIBBON STRAP + PULL RING ON RIGHT SIDE */}
+                      <div className="absolute right-0 top-9 z-30 flex flex-col items-center">
+                        <motion.span
+                          style={{ height: strapHeight }}
+                          className="w-2.5 rounded-full bg-[#e0473c] border-x border-white/80"
+                        />
+                        <motion.button
+                          type="button"
+                          drag="y"
+                          dragConstraints={{ top: 0, bottom: 96 }}
+                          dragElastic={0.12}
+                          style={{ y: pullY }}
+                          onDragEnd={(_, info) => {
+                            if (info.offset.y >= 48) {
+                              handlePullRibbon();
+                            } else {
+                              pullY.set(0);
+                            }
+                          }}
+                          onClick={handlePullRibbon}
+                          whileHover={{ scale: 1.08 }}
+                          whileTap={{ scale: 0.96 }}
+                          className="-mt-2 flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-white bg-[#e0473c] shadow-[0_8px_18px_rgba(224,71,60,0.55)] cursor-grab active:cursor-grabbing touch-none"
+                          aria-label="Tarik pita ke bawah"
+                        >
+                          <span className="h-3.5 w-3.5 rounded-full bg-white" />
+                        </motion.button>
                       </div>
                     </div>
-                  )}
 
-                  {!unlocked && !usePatternLock && gift.lockType === "pin" && (
-                    <div className="mt-4">
-                      <div className="mb-3 flex justify-center gap-2">
-                        {[0, 1, 2, 3].map((i) => {
-                          const char = pinInput[i];
-                          return (
-                            <motion.div
-                              key={i}
-                              animate={pinError ? { x: [-4, 4, -4, 4, 0] } : {}}
-                              className={`flex h-11 w-10 items-center justify-center rounded-xl border-2 font-display text-lg font-black transition-all ${
-                                pinError
-                                  ? "border-rose-400 bg-rose-50 text-rose-500"
-                                  : char
-                                  ? "border-plum bg-white text-plum shadow-xs"
-                                  : "border-[#dfd6c5] bg-[#faf4e8] text-plum/30"
-                              }`}
-                            >
-                              {char ? "•" : ""}
-                            </motion.div>
-                          );
-                        })}
-                      </div>
+                    {/* Small Tilted Cream Gift Tag Below Box */}
+                    <motion.div
+                      initial={{ rotate: -3, y: 8, opacity: 0 }}
+                      animate={{ rotate: -2, y: 0, opacity: 1 }}
+                      transition={{ delay: 0.1 }}
+                      className="mt-6 rounded-2xl border-2 border-white bg-[#fdf8ee] px-5 py-2.5 text-plum shadow-lg"
+                    >
+                      <p className="heading-rubik text-sm font-black leading-tight">
+                        Untuk {gift.recipientName || "Kamu"}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-semibold text-plum/60">
+                        dari {gift.senderName || "Aku"}
+                      </p>
+                    </motion.div>
+                  </div>
 
-                      {gift.lockHint && (
-                        <p className="mb-3 text-[10px] font-semibold text-plum/50">
-                          {gift.lockHint}
+                  {/* Bottom Prompt: TARIK PITANYA / atau ketuk di sini */}
+                  <div className="space-y-1">
+                    <p className="font-display text-xs font-extrabold uppercase tracking-[0.22em] text-white/95">
+                      TARIK PITANYA
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handlePullRibbon}
+                      className="text-[11px] font-medium text-white/60 hover:text-white underline-offset-2 hover:underline cursor-pointer"
+                    >
+                      atau ketuk di sini
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                /* LOCKED STATE: STARRY NIGHT + PEEKING BOX + HANGING CREAM PIN TAG CARD */
+                <div className="relative z-10 flex w-full max-w-[295px] flex-col items-center">
+                  <motion.div
+                    animate={{ y: [0, -5, 0] }}
+                    transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <GiftMascotIcon
+                      variant="burgundy"
+                      className="w-24 h-24 drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
+                    />
+                  </motion.div>
+
+                  <span className="h-3.5 w-[1.5px] bg-white/35 -mt-1.5" />
+
+                  <div className="relative w-full rounded-[28px] bg-[#fdf8ee] px-5 pt-4 pb-5 text-plum shadow-[0_18px_36px_rgba(0,0,0,0.38)]">
+                    <span className="mx-auto mb-2.5 block h-3 w-3 rounded-full border-2 border-[#d4cab7] bg-[#151e30]" />
+
+                    <p className="heading-rubik text-xl font-black text-plum">
+                      Untuk {gift.recipientName || "Kamu"}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-plum/60">
+                      dari {gift.senderName || "Seseorang"} ·{" "}
+                      {usePatternLock ? "gambar pola buka" : "ketik kode pembukanya"}
+                    </p>
+
+                    {usePatternLock && (
+                      <div className="mt-4">
+                        <p className="mb-2.5 text-[11px] font-bold text-violet-brand">
+                          Ketuk 4 titik pola ({patternNodes.length}/4)
                         </p>
-                      )}
+                        <div className="mx-auto grid w-36 grid-cols-3 gap-4">
+                          {Array.from({ length: 9 }).map((_, idx) => {
+                            const active = patternNodes.includes(idx);
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => handlePatternDot(idx)}
+                                className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all cursor-pointer ${
+                                  active
+                                    ? "border-plum bg-[#ffd978] scale-110"
+                                    : "border-plum/20 bg-[#f0e9db] hover:border-plum/50"
+                                }`}
+                              >
+                                <span
+                                  className={`h-2 w-2 rounded-full ${
+                                    active ? "bg-plum" : "bg-plum/40"
+                                  }`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
-                      <div className="grid grid-cols-3 gap-2">
-                        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                    {!usePatternLock && gift.lockType === "pin" && (
+                      <div className="mt-4">
+                        <div className="mb-3 flex justify-center gap-2">
+                          {[0, 1, 2, 3].map((i) => {
+                            const char = pinInput[i];
+                            return (
+                              <motion.div
+                                key={i}
+                                animate={pinError ? { x: [-4, 4, -4, 4, 0] } : {}}
+                                className={`flex h-11 w-10 items-center justify-center rounded-xl border-2 font-display text-lg font-black transition-all ${
+                                  pinError
+                                    ? "border-rose-400 bg-rose-50 text-rose-500"
+                                    : char
+                                    ? "border-plum bg-white text-plum shadow-xs"
+                                    : "border-[#dfd6c5] bg-[#faf4e8] text-plum/30"
+                                }`}
+                              >
+                                {char ? "•" : ""}
+                              </motion.div>
+                            );
+                          })}
+                        </div>
+
+                        {gift.lockHint && (
+                          <p className="mb-3 text-[10px] font-semibold text-plum/50">
+                            {gift.lockHint}
+                          </p>
+                        )}
+
+                        <div className="grid grid-cols-3 gap-2">
+                          {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                            <button
+                              key={d}
+                              type="button"
+                              onClick={() => handlePinDigit(d)}
+                              className="h-10 rounded-xl bg-[#f0e9db] font-display text-base font-extrabold text-plum hover:bg-[#e6decb] active:scale-95 transition-all cursor-pointer"
+                            >
+                              {d}
+                            </button>
+                          ))}
+                          <div />
                           <button
-                            key={d}
                             type="button"
-                            onClick={() => handlePinDigit(d)}
+                            onClick={() => handlePinDigit("0")}
                             className="h-10 rounded-xl bg-[#f0e9db] font-display text-base font-extrabold text-plum hover:bg-[#e6decb] active:scale-95 transition-all cursor-pointer"
                           >
-                            {d}
+                            0
                           </button>
-                        ))}
-                        <div />
-                        <button
-                          type="button"
-                          onClick={() => handlePinDigit("0")}
-                          className="h-10 rounded-xl bg-[#f0e9db] font-display text-base font-extrabold text-plum hover:bg-[#e6decb] active:scale-95 transition-all cursor-pointer"
-                        >
-                          0
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPinInput((p) => p.slice(0, -1))}
-                          className="flex h-10 items-center justify-center rounded-xl bg-[#f0e9db]/70 text-plum/70 hover:bg-[#e6decb] cursor-pointer"
-                          aria-label="Backspace"
-                        >
-                          <Delete className="w-4 h-4" />
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => setPinInput((p) => p.slice(0, -1))}
+                            className="flex h-10 items-center justify-center rounded-xl bg-[#f0e9db]/70 text-plum/70 hover:bg-[#e6decb] cursor-pointer"
+                            aria-label="Backspace"
+                          >
+                            <Delete className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {!unlocked && (gift.lockType === "word" || gift.lockType === "date") && (
-                    <form onSubmit={handleWordSubmit} className="mt-4 space-y-2.5">
-                      {gift.lockHint && (
-                        <p className="text-[11px] font-semibold text-plum/60">
-                          {gift.lockHint}
-                        </p>
-                      )}
-                      <input
-                        type="text"
-                        value={wordInput}
-                        onChange={(e) => {
-                          setWordInput(e.target.value);
-                          setPinError(false);
-                        }}
-                        placeholder={
-                          gift.lockType === "date" ? "DDMMYYYY" : "Ketik kata rahasia..."
-                        }
-                        className="w-full rounded-xl border border-[#dfd6c5] bg-white px-3 py-2 text-center text-sm font-bold text-plum focus:border-violet-brand focus:outline-none"
-                      />
-                      {pinError && (
-                        <p className="text-xs font-semibold text-rose-500">
-                          Belum pas, coba lagi ya!
-                        </p>
-                      )}
-                      <button
-                        type="submit"
-                        className="w-full rounded-full bg-plum py-2.5 font-display text-xs font-extrabold text-white cursor-pointer"
-                      >
-                        Buka kunci
-                      </button>
-                    </form>
-                  )}
-
-                  {unlocked && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="mt-4 space-y-3"
-                    >
-                      <p className="text-xs font-bold text-emerald-700">
-                        ✨ Ketemu! Kadonya mulai terbuka...
-                      </p>
-                      <button
-                        type="button"
-                        onClick={handlePullRibbon}
-                        className="sticker-pill w-full rounded-full bg-[#ffd978] px-5 py-3 font-display text-sm font-black text-plum hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
-                      >
-                        🎀 Tarik pita atau ketuk di sini
-                      </button>
-                    </motion.div>
-                  )}
+                    {(gift.lockType === "word" || gift.lockType === "date") && (
+                      <form onSubmit={handleWordSubmit} className="mt-4 space-y-2.5">
+                        {gift.lockHint && (
+                          <p className="text-[11px] font-semibold text-plum/60">
+                            {gift.lockHint}
+                          </p>
+                        )}
+                        <input
+                          type="text"
+                          value={wordInput}
+                          onChange={(e) => {
+                            setWordInput(e.target.value);
+                            setPinError(false);
+                          }}
+                          placeholder={
+                            gift.lockType === "date" ? "DDMMYYYY" : "Ketik kata rahasia..."
+                          }
+                          className="w-full rounded-xl border border-[#dfd6c5] bg-white px-3 py-2 text-center text-sm font-bold text-plum focus:border-violet-brand focus:outline-none"
+                        />
+                        {pinError && (
+                          <p className="text-xs font-semibold text-rose-500">
+                            Belum pas, coba lagi ya!
+                          </p>
+                        )}
+                        <button
+                          type="submit"
+                          className="w-full rounded-full bg-plum py-2.5 font-display text-xs font-extrabold text-white cursor-pointer"
+                        >
+                          Buka kunci
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </motion.div>
           )}
 
@@ -811,4 +937,14 @@ export function InteractiveGiftExperience({
       </div>
     </div>
   );
+
+  if (fullScreen) {
+    return (
+      <div className="flex min-h-[100dvh] w-full items-center justify-center bg-[#0d0a1a] sm:p-6">
+        {stageFrame}
+      </div>
+    );
+  }
+
+  return stageFrame;
 }
