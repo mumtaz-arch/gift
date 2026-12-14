@@ -24,6 +24,10 @@ import { LoveReceiptStage } from "./scenes/LoveReceiptStage";
 import { BouquetShopStage } from "./scenes/BouquetShopStage";
 import { MissingLampStage } from "./scenes/MissingLampStage";
 import { PiggyBankStage } from "./scenes/PiggyBankStage";
+import { ScratchCardStage } from "./scenes/ScratchCardStage";
+import { MemoryRadioStage } from "./scenes/MemoryRadioStage";
+import { TicketFlightStage } from "./scenes/TicketFlightStage";
+import { ClawMachineStage } from "./scenes/ClawMachineStage";
 import { StickerSheetScene } from "./scenes/StickerSheetScene";
 
 export type GiftSceneId =
@@ -579,13 +583,33 @@ export function InteractiveGiftExperience({
                   }
                   onComplete={() => setScene("closing")}
                 />
-              ) : template.themeStyle === "receipt" || template.themeStyle === "ticket" ? (
+              ) : template.themeStyle === "receipt" ? (
                 <div className="flex h-full w-full items-center justify-center bg-[#2c1f16] p-5">
                   <LoveReceiptStage
                     gift={gift}
                     onComplete={() => setScene("letter")}
                   />
                 </div>
+              ) : template.themeStyle === "scratch" ? (
+                <ScratchCardStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
+              ) : template.themeStyle === "radio" ? (
+                <MemoryRadioStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
+              ) : template.themeStyle === "ticket" ? (
+                <TicketFlightStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
+              ) : template.themeStyle === "claw" ? (
+                <ClawMachineStage
+                  gift={gift}
+                  onComplete={() => setScene("letter")}
+                />
               ) : template.themeStyle === "bouquet" ? (
                 <div className="flex h-full w-full items-center justify-center bg-[#6d8b6a] p-5">
                   <BouquetShopStage

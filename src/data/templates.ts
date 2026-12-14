@@ -52,6 +52,9 @@ export type ThemeStyle =
   | "pixel"
   | "album"
   | "ticket"
+  | "scratch"
+  | "radio"
+  | "claw"
   | "lamp";
 
 export interface GiftTemplate {
@@ -475,7 +478,7 @@ export const TEMPLATES: GiftTemplate[] = [
     accent: "#6b4fd8",
     secondary: "#9ef0c8",
     motif: "radio",
-    themeStyle: "lamp",
+    themeStyle: "radio",
   },
   {
     slug: "mesin-capit",
@@ -501,7 +504,7 @@ export const TEMPLATES: GiftTemplate[] = [
     accent: "#ff5fa2",
     secondary: "#9ef0c8",
     motif: "pixel",
-    themeStyle: "pixel",
+    themeStyle: "claw",
   },
   {
     slug: "gembok-cinta",
@@ -827,7 +830,7 @@ export const TEMPLATES: GiftTemplate[] = [
     accent: "#ea580c",
     secondary: "#9ef0c8",
     motif: "ticket",
-    themeStyle: "ticket",
+    themeStyle: "scratch",
   },
   {
     slug: "menu-biasa",
