@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Check,
   ChevronDown,
-  RotateCcw,
   Sparkles,
   Upload,
   Plus,
@@ -34,6 +33,7 @@ import {
 } from "./InteractiveGiftExperience";
 import { useLanguage, type Locale } from "@/lib/i18n";
 import { BrandLogo } from "./BrandLogo";
+import { StickerIllustration } from "./StickerIllustration";
 import { parseWhatsAppChat } from "@/lib/wa-parser";
 
 const IDEA_LETTERS = [
@@ -184,51 +184,78 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* TOP EDITOR BAR */}
-      <header className="sticky top-0 z-40 border-b border-plum/10 bg-[#f3ecff]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 py-3">
+      <header className="sticky top-0 z-40 bg-[#f3ecff]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/" className="shrink-0">
               <BrandLogo size="sm" />
             </Link>
-            <span className="hidden sm:inline-block h-5 w-px bg-plum/15" />
-            <span className="truncate rounded-full bg-white px-3 py-1 font-display text-xs font-extrabold text-plum border border-plum/10">
+            <span className="truncate rounded-full bg-white px-3.5 py-1 font-display text-xs font-extrabold text-plum shadow-xs">
               {template.title[locale]}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#9ef0c8] px-3 py-1 font-display text-xs font-extrabold text-plum">
+          <div className="flex items-center gap-3.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#9ef0c8] px-3.5 py-1 font-display text-xs font-extrabold text-plum shadow-xs">
               <Check className="w-3.5 h-3.5" />
               {t.saved}
             </span>
             <button
               type="button"
               onClick={handleStartOver}
-              className="inline-flex items-center gap-1.5 rounded-full border border-plum/15 bg-white px-3 py-1.5 font-display text-xs font-bold text-plum hover:bg-lavender/60 cursor-pointer"
+              className="font-display text-xs font-bold text-plum/65 hover:text-plum transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t.startOver}</span>
+              {t.startOver}
             </button>
           </div>
         </div>
       </header>
 
       {/* MAIN 2-COLUMN CREATOR WORKSPACE */}
-      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 px-4 sm:px-6 py-8">
-        {/* LEFT COLUMN: 8-STEP ACCORDION FORM */}
-        <div className="flex flex-col gap-4 pb-28">
-          {/* Gift Language Picker */}
-          <div className="rounded-3xl border border-plum/10 bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <span className="font-display text-xs font-extrabold uppercase tracking-wider text-plum/60">
-              {t.giftLanguage}
-            </span>
-            <div className="flex items-center gap-1.5">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 lg:grid-cols-[1.18fr_0.82fr] gap-8 lg:gap-10 px-4 sm:px-6 pt-4 pb-10">
+        {/* LEFT COLUMN: HERO + 8-STEP ACCORDION FORM */}
+        <div className="flex flex-col gap-5 pb-28">
+          {/* Creator Title Hero (Matches reference) */}
+          <div className="space-y-4 pt-1">
+            <div className="flex items-start gap-4">
+              <div
+                className="flex h-20 w-20 sm:h-24 sm:w-24 shrink-0 items-center justify-center rounded-[22px] border-[3px] border-white shadow-[0_10px_24px_-8px_rgba(43,29,82,0.2)]"
+                style={{ backgroundColor: template.cardBg }}
+              >
+                <StickerIllustration
+                  motif={template.motif}
+                  accent={template.accent}
+                  secondary={template.secondary}
+                  size="sm"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="heading-rubik text-3xl sm:text-[42px] font-black leading-[1.03] text-plum">
+                  Buat {template.title[locale]}
+                </h1>
+                <p className="mt-2 text-sm text-plum/75 leading-relaxed">
+                  {template.description[locale]}
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-block rounded-full bg-[#ffd978] px-4 py-1.5 font-display text-xs sm:text-sm font-extrabold text-plum shadow-xs">
+              Semua sudah terisi contoh — tinggal ganti dengan ceritamu.
+            </div>
+          </div>
+
+          {/* Gift Language Picker Card */}
+          <div className="rounded-[26px] bg-white p-5 shadow-[0_8px_24px_-12px_rgba(43,29,82,0.12)] border border-plum/5 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-display text-sm font-extrabold text-plum mr-1">
+                {t.giftLanguage}
+              </span>
               {(
                 [
-                  { code: "id", label: "Indonesia" },
-                  { code: "en", label: "English" },
-                  { code: "my", label: "Melayu" },
-                ] as { code: Locale; label: string }[]
+                  { code: "id", tag: "ID", label: "Indonesia" },
+                  { code: "en", tag: "EN", label: "English" },
+                  { code: "my", tag: "MY", label: "Melayu" },
+                ] as { code: Locale; tag: string; label: string }[]
               ).map((lang) => (
                 <button
                   key={lang.code}
@@ -236,16 +263,20 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                   onClick={() =>
                     setDraft((prev) => ({ ...prev, language: lang.code }))
                   }
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-colors cursor-pointer ${
                     draft.language === lang.code
-                      ? "bg-plum text-white"
-                      : "bg-lavender/70 text-plum hover:bg-lavender"
+                      ? "bg-[#ffd978] text-plum shadow-xs"
+                      : "bg-[#f3efff] text-plum/80 hover:bg-lavender"
                   }`}
                 >
+                  <span className="opacity-60 mr-1">{lang.tag}</span>
                   {lang.label}
                 </button>
               ))}
             </div>
+            <p className="text-[11px] text-plum/55">
+              Mengatur tombol & petunjuk di dalam kado. Pesan yang kamu tulis tidak ikut diterjemahkan.
+            </p>
           </div>
 
           {/* WhatsApp Chat Auto-Import Card */}
@@ -294,7 +325,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                   className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-lavender/30 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lavender font-display text-xs font-black text-violet-brand">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#5b3df5] font-display text-sm font-black text-white shadow-xs">
                       {step.num}
                     </span>
                     <span className="heading-rubik text-base font-extrabold text-plum">
@@ -700,6 +731,21 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                         )}
                       </div>
                     )}
+                    {step.num < steps.length && (
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextStep = steps[step.num];
+                            setOpenStep(nextStep.num);
+                            setActiveScene(nextStep.scene);
+                          }}
+                          className="w-full rounded-full bg-plum py-3 font-display text-sm font-extrabold text-white shadow-sm hover:bg-plum-deep transition-colors cursor-pointer"
+                        >
+                          Lanjut: {steps[step.num].title} →
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -722,48 +768,33 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: STICKY PHONE LIVE PREVIEW */}
-        <div className="lg:sticky lg:top-20 lg:self-start">
-          <div className="rounded-[34px] border-2 border-white bg-white/85 p-5 shadow-[0_18px_40px_-14px_rgba(43,29,82,0.16)]">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="font-display text-xs font-extrabold uppercase tracking-wider text-plum/60">
-                {t.livePreview}
-              </span>
+        {/* RIGHT COLUMN: FLOATING SCENE PILLS + STICKY PHONE LIVE PREVIEW */}
+        <div className="lg:sticky lg:top-20 lg:self-start flex flex-col items-center">
+          {/* Scene-jump pills floating directly on stationery canvas */}
+          <div className="mb-4 flex max-w-[360px] flex-wrap justify-center gap-1.5">
+            {GIFT_SCENES.map((s) => (
               <button
+                key={s.id}
                 type="button"
-                onClick={() => setActiveScene("gift")}
-                className="text-xs font-bold text-violet-brand hover:underline cursor-pointer"
+                onClick={() => setActiveScene(s.id)}
+                className={`rounded-full px-3.5 py-1.5 font-display text-xs font-extrabold transition-all cursor-pointer ${
+                  activeScene === s.id
+                    ? "bg-plum text-white shadow-sm"
+                    : "bg-white text-plum shadow-[0_2px_6px_rgba(43,29,82,0.08)] hover:bg-lavender"
+                }`}
               >
-                {t.replayFromStart}
+                {s.label}
               </button>
-            </div>
+            ))}
+          </div>
 
-            {/* Scene-jump pills */}
-            <div className="mb-4 flex flex-wrap gap-1.5">
-              {GIFT_SCENES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setActiveScene(s.id)}
-                  className={`rounded-full px-3 py-1 font-display text-[11px] font-bold transition-colors cursor-pointer ${
-                    activeScene === s.id
-                      ? "bg-plum text-white"
-                      : "bg-lavender/75 text-plum/80 hover:bg-lavender"
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mx-auto max-w-[340px]">
-              <InteractiveGiftExperience
-                gift={draft}
-                template={template}
-                controlledScene={activeScene}
-                onSceneChange={setActiveScene}
-              />
-            </div>
+          <div className="w-full max-w-[340px]">
+            <InteractiveGiftExperience
+              gift={draft}
+              template={template}
+              controlledScene={activeScene}
+              onSceneChange={setActiveScene}
+            />
           </div>
         </div>
       </main>

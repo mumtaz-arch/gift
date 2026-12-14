@@ -73,11 +73,21 @@ function renderMotif(motif: string, accent: string, secondary: string) {
   switch (motif) {
     case "envelope":
       return (
-        <g transform="rotate(-3 90 90)">
-          <rect x="40" y="54" width="100" height="72" rx="12" fill="#fff7e8" stroke="#2b1d52" strokeWidth="4" />
-          <path d="M44 58L90 94L136 58" stroke="#2b1d52" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="90" cy="92" r="14" fill="#d94660" stroke="#ffffff" strokeWidth="3.5" />
-          <path d="M85 90C85 87 89 87 90 90C91 87 95 87 95 90C95 94 90 97 90 97C90 97 85 94 85 90Z" fill="#ffd978" />
+        <g transform="rotate(-6 90 90)">
+          {/* Soft paper shadow */}
+          <rect x="34" y="54" width="112" height="78" rx="10" fill="#d9c09c" />
+          {/* Kraft envelope body */}
+          <rect x="36" y="50" width="108" height="76" rx="9" fill="#d8b080" stroke="#ffffff" strokeWidth="5" />
+          {/* Envelope fold lines */}
+          <path d="M40 54L90 94L140 54" stroke="#b38858" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M40 122L74 90M140 122L106 90" stroke="#b38858" strokeWidth="2.5" opacity="0.65" />
+          {/* Rustic twine string */}
+          <line x1="90" y1="50" x2="90" y2="126" stroke="#f6e7cb" strokeWidth="3" />
+          <line x1="36" y1="88" x2="144" y2="88" stroke="#f6e7cb" strokeWidth="3" />
+          {/* Glossy crimson wax seal */}
+          <circle cx="90" cy="88" r="16" fill="#9e2a2b" stroke="#f7d7da" strokeWidth="2.5" />
+          <circle cx="90" cy="88" r="11" fill="#b83236" />
+          <path d="M85 86C85 83 89 83 90 86C91 83 95 83 95 86C95 90 90 93 90 93C90 93 85 90 85 86Z" fill="#ffd978" />
         </g>
       );
     case "rekap":
