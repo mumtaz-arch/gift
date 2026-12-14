@@ -80,9 +80,13 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       className={`${rubik.variable} ${jakarta.variable} ${fraunces.variable} ${caveat.variable} ${spaceMono.variable} ${bigShoulders.variable} ${pressStart.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-stationery text-plum">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-stationery text-plum"
+      >
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
