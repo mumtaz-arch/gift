@@ -912,59 +912,80 @@ export function InteractiveGiftExperience({
             />
           )}
 
-          {/* SCENE 3: PHYSICAL VINTAGE PAPER LETTER RESTING ON WOOD TABLE */}
+          {/* SCENE 3: SCROLLABLE PHYSICAL CREAM PARCHMENT LETTER WITH EMBEDDED QUESTION */}
           {scene === "letter" && (
             <motion.div
               key="letter"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="relative flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-[#26170e] px-5 pt-14 pb-8"
+              className="relative flex h-full w-full flex-col items-center justify-center bg-[#26170e] px-3.5 pt-12 pb-5"
               style={{
                 backgroundImage:
-                  "repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 22px, rgba(0,0,0,0.16) 23px)",
+                  "repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 22px, rgba(0,0,0,0.18) 23px)",
               }}
             >
-              {/* Physical Unfolded Cream Parchment Letter Sheet */}
+              {/* Tall Scrollable Cream Parchment Letter Sheet */}
               <motion.div
-                initial={{ y: 28, scale: 0.94, rotate: -1.5 }}
-                animate={{ y: 0, scale: 1, rotate: -0.6 }}
-                transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                className="relative w-full max-w-[310px] rounded-[6px] border border-[#e3d2b0] bg-[#fcf5e5] px-6 pt-7 pb-6 text-left text-[#4a2e1c] shadow-[0_22px_42px_rgba(0,0,0,0.55)]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(to bottom, transparent 0px, transparent 25px, rgba(184,92,56,0.11) 26px)",
-                }}
+                initial={{ y: 24, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+                className="relative flex h-full w-full flex-col justify-between overflow-y-auto rounded-[4px] bg-[#f7f1e3] px-6 pt-7 pb-7 text-left text-[#2b1e16] shadow-[0_20px_44px_rgba(0,0,0,0.65)]"
               >
-                {/* Horizontal fold crease across middle of paper */}
-                <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] bg-gradient-to-r from-transparent via-[#bfa57a]/35 to-transparent" />
-                {/* Washi tape top */}
-                <span className="pointer-events-none absolute -top-2.5 left-1/2 h-5 w-20 -translate-x-1/2 rotate-1 rounded-xs bg-[#d8b080]/80 shadow-xs" />
+                <div>
+                  <p className="font-hand text-[26px] font-bold leading-snug text-[#2b1e16]">
+                    {gift.payload.letterTitle}
+                  </p>
+                  <p className="mt-4 whitespace-pre-line font-hand text-[22px] leading-[1.45] text-[#2b1e16]/90">
+                    {gift.payload.letterBody}
+                  </p>
+                  <p className="mt-6 font-hand text-[24px] font-bold text-[#2b1e16] text-right">
+                    — {gift.senderName || "Aku"}
+                  </p>
+                </div>
 
-                <p className="font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#b85c38]/80">
-                  UNTUK {(gift.recipientName || "KAMU").toUpperCase()}
-                </p>
-                <h3 className="mt-2 font-editorial text-xl font-bold leading-snug text-[#3a2214]">
-                  {gift.payload.letterTitle}
-                </h3>
-                <p className="mt-3 whitespace-pre-line text-[13px] leading-[26px] text-[#4a2e1c]/90 font-medium">
-                  {gift.payload.letterBody}
-                </p>
-                <p className="mt-5 font-hand text-3xl font-bold text-[#b85c38] text-right">
-                  — {gift.senderName || "Aku"}
-                </p>
+                {/* Divider + Embedded Question & Side-by-Side Maroon / Outlined Pills */}
+                <div className="mt-7 border-t border-[#d8cbb5] pt-6 text-center">
+                  <p className="font-editorial text-xl font-bold text-[#2b1e16] leading-snug">
+                    {gift.payload.questionPrompt}
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.sparkle();
+                        triggerSprinkles();
+                        setAnsweredYes(true);
+                        setTimeout(() => setScene("question"), 450);
+                      }}
+                      className="flex-1 rounded-full bg-[#8b2238] py-2.5 px-4 font-display text-xs font-extrabold text-white shadow-sm hover:bg-[#731a2d] active:scale-95 transition-all cursor-pointer"
+                    >
+                      {gift.payload.questionYes}
+                    </button>
+
+                    <motion.button
+                      type="button"
+                      animate={{ x: noOffset.x, y: noOffset.y }}
+                      onMouseEnter={() =>
+                        setNoOffset({
+                          x: (Math.random() - 0.5) * 60,
+                          y: (Math.random() - 0.5) * 24,
+                        })
+                      }
+                      onClick={() =>
+                        setNoOffset({
+                          x: (Math.random() - 0.5) * 60,
+                          y: (Math.random() - 0.5) * 24,
+                        })
+                      }
+                      className="flex-1 rounded-full border border-[#cfc1a9] bg-transparent py-2.5 px-4 font-display text-xs font-bold text-[#5a4637] hover:bg-[#ede4d1] transition-colors cursor-pointer"
+                    >
+                      {gift.payload.questionNo}
+                    </motion.button>
+                  </div>
+                </div>
               </motion.div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.tap();
-                  setScene("question");
-                }}
-                className="sticker-pill mt-6 w-full max-w-[260px] rounded-full bg-[#ffd978] py-3 font-display text-xs font-black text-plum cursor-pointer"
-              >
-                Lanjut →
-              </button>
             </motion.div>
           )}
 
