@@ -14,7 +14,7 @@ import {
   ExternalLink,
   X,
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
+import { HeartQrCode } from "./HeartQrCode";
 import type { GiftTemplate } from "@/data/templates";
 import {
   clearDraft,
@@ -734,9 +734,14 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
               </strong>
             </p>
 
-            {/* Scannable QR Code */}
-            <div className="my-5 inline-flex rounded-3xl border-2 border-plum/10 bg-white p-4 shadow-sm">
-              <QRCodeSVG value={shareUrl || "https://giftmu.com"} size={156} fgColor="#2b1d52" />
+            {/* Scannable Heart QR Code */}
+            <div className="my-3 flex justify-center">
+              <HeartQrCode
+                url={shareUrl || "https://giftmu.com"}
+                recipientName={publishedResult.gift.recipientName}
+                senderName={publishedResult.gift.senderName}
+                size={148}
+              />
             </div>
 
             {/* Shareable Link Box */}

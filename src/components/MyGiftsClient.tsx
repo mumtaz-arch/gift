@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Copy, ExternalLink, Eye, QrCode } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
+import { HeartQrCode } from "./HeartQrCode";
 import { getLocalGifts, type GiftRecord } from "@/lib/gift-storage";
 import { getTemplateBySlug, TEMPLATES } from "@/data/templates";
 import { StickerIllustration } from "./StickerIllustration";
@@ -93,8 +93,13 @@ export function MyGiftsClient() {
                 </div>
 
                 {qrSlug === gift.slug && (
-                  <div className="flex justify-center rounded-2xl bg-lavender/45 p-4">
-                    <QRCodeSVG value={shareUrl} size={132} fgColor="#2b1d52" />
+                  <div className="flex justify-center rounded-2xl bg-[#fff5fa] p-3">
+                    <HeartQrCode
+                      url={shareUrl}
+                      recipientName={gift.recipientName}
+                      senderName={gift.senderName}
+                      size={132}
+                    />
                   </div>
                 )}
 
