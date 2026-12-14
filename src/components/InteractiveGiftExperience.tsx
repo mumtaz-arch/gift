@@ -42,25 +42,121 @@ export type GiftSceneId =
   | "photos"
   | "closing";
 
-export function getScenesForTemplate(templateSlug: string): { id: GiftSceneId; label: string }[] {
-  if (templateSlug === "rekap-kita") {
-    return [
-      { id: "gift", label: "Kado" },
-      { id: "window", label: "Tahun ini, kita…" },
-      { id: "rekap-cards", label: "Kartu rekap" },
-      { id: "rekap-countdown", label: "Hitung mundur" },
-      { id: "closing", label: "Lembar stiker" },
-    ];
+export function getScenesForTemplate(
+  templateSlug: string
+): { id: GiftSceneId; label: string }[] {
+  switch (templateSlug) {
+    case "surat-bersegel":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Jendela" },
+        { id: "seal", label: "Segel" },
+        { id: "letter", label: "Surat" },
+        { id: "question", label: "Hujan reda" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "rekap-kita":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Tahun ini, kita…" },
+        { id: "rekap-cards", label: "Kartu rekap" },
+        { id: "rekap-countdown", label: "Hitung mundur" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "kue-ulang-tahun":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Lilin & Kue" },
+        { id: "seal", label: "Amplop" },
+        { id: "letter", label: "Kartu ucapan" },
+        { id: "question", label: "Harapan" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "bikin-buket":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Toko bunga" },
+        { id: "letter", label: "Kartu buket" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "celengan":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Lampu & Celengan" },
+        { id: "letter", label: "Surat" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "lampu-kangen":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Senter & Lampu" },
+        { id: "letter", label: "Surat" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "struk-cinta":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Cetak struk" },
+        { id: "letter", label: "Surat" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "tiket-berdua":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Tiket & Pesawat" },
+        { id: "letter", label: "Kartu pos" },
+        { id: "question", label: "Konfirmasi" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "radio-kenangan":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Cari frekuensi" },
+        { id: "letter", label: "Kartu request" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "gosok-menang":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Kartu gosok" },
+        { id: "letter", label: "Sertifikat" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    case "mesin-capit":
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Mesin capit" },
+        { id: "letter", label: "Kapsul emas" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
+    default:
+      return [
+        { id: "gift", label: "Kado" },
+        { id: "window", label: "Momen" },
+        { id: "seal", label: "Segel" },
+        { id: "letter", label: "Surat" },
+        { id: "question", label: "Tanya" },
+        { id: "photos", label: "Foto kita" },
+        { id: "closing", label: "Lembar stiker" },
+      ];
   }
-  return [
-    { id: "gift", label: "Kado" },
-    { id: "window", label: "Momen" },
-    { id: "seal", label: "Segel" },
-    { id: "letter", label: "Surat" },
-    { id: "question", label: "Tanya" },
-    { id: "photos", label: "Foto" },
-    { id: "closing", label: "Stiker" },
-  ];
 }
 
 export const GIFT_SCENES = getScenesForTemplate("surat-bersegel");
@@ -796,25 +892,56 @@ export function InteractiveGiftExperience({
             </motion.div>
           )}
 
-          {/* SCENE 4: FULL-BLEED PLAYFUL QUESTION */}
+          {/* SCENE 4: RAIN STOPS (GOLDEN HOUR DAWN WINDOW) / PLAYFUL QUESTION */}
           {scene === "question" && (
             <motion.div
               key="question"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="relative flex h-full w-full flex-col items-center justify-center bg-[#f3ecff] px-7 text-center text-plum"
-              style={{
-                backgroundImage:
-                  "radial-gradient(rgba(43,29,82,0.09) 1.25px, transparent 1.25px)",
-                backgroundSize: "18px 18px",
-              }}
+              className={`relative flex h-full w-full flex-col items-center justify-center px-7 text-center ${
+                template.slug === "surat-bersegel"
+                  ? "bg-gradient-to-b from-[#36466d] via-[#9e6d88] to-[#f6ba8a] text-white"
+                  : "bg-[#f3ecff] text-plum"
+              }`}
+              style={
+                template.slug === "surat-bersegel"
+                  ? undefined
+                  : {
+                      backgroundImage:
+                        "radial-gradient(rgba(43,29,82,0.09) 1.25px, transparent 1.25px)",
+                      backgroundSize: "18px 18px",
+                    }
+              }
             >
-              <span className="sticker-pill mb-4 -rotate-3 rounded-full bg-[#ffd978] px-3.5 py-1 font-display text-[11px] font-black text-plum">
-                SATU PERTANYAAN
+              {template.slug === "surat-bersegel" && (
+                <>
+                  {/* Clear golden-hour window mullions + warm sunrise glow */}
+                  <span className="pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-white/15" />
+                  <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-white/15" />
+                  <span className="pointer-events-none absolute bottom-10 left-1/2 h-44 w-44 -translate-x-1/2 rounded-full bg-[#ffd978]/35 blur-3xl" />
+                </>
+              )}
+
+              <span className="sticker-pill relative z-10 mb-4 -rotate-3 rounded-full bg-[#ffd978] px-3.5 py-1 font-display text-[11px] font-black text-plum">
+                {template.slug === "surat-bersegel"
+                  ? "🌤️ HUJAN SUDAH REDA"
+                  : "SATU PERTANYAAN"}
               </span>
-              <Sparkles className="w-7 h-7 text-violet-brand mb-3" />
-              <p className="font-editorial text-2xl font-bold leading-snug text-plum">
+              <Sparkles
+                className={`relative z-10 w-7 h-7 mb-3 ${
+                  template.slug === "surat-bersegel"
+                    ? "text-[#ffd978]"
+                    : "text-violet-brand"
+                }`}
+              />
+              <p
+                className={`relative z-10 font-editorial text-2xl font-bold leading-snug ${
+                  template.slug === "surat-bersegel"
+                    ? "text-white drop-shadow-sm"
+                    : "text-plum"
+                }`}
+              >
                 {gift.payload.questionPrompt}
               </p>
 
