@@ -115,6 +115,16 @@ export function HeartQrCode({
     setTimeout(() => setDownloaded(false), 1800);
   };
 
+  const safeQrValue =
+    !url
+      ? "https://coba-gift.vercel.app"
+      : url.length > 2200
+      ? url.split("?")[0]
+      : url;
+
+  const qrLevel: "L" | "M" | "H" =
+    safeQrValue.length > 1200 ? "L" : safeQrValue.length > 750 ? "M" : "H";
+
   return (
     <div className="flex flex-col items-center">
       {/* Heart-Framed QR Sticker Container */}
@@ -143,9 +153,9 @@ export function HeartQrCode({
           className="relative z-10 -mt-3 flex items-center justify-center rounded-2xl bg-white p-2 shadow-md"
         >
           <QRCodeCanvas
-            value={url || "https://giftmu.com"}
+            value={safeQrValue}
             size={Math.round(size * 0.78)}
-            level="H"
+            level={qrLevel}
             fgColor="#2b1d52"
             bgColor="#ffffff"
           />

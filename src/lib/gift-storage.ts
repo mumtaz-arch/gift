@@ -309,16 +309,53 @@ export async function publishGift(
 
 export function encodeGiftForUrl(gift: GiftRecord): string {
   try {
-    // Strip large base64 photo strings if present so URL stays compact & QR-scannable
+    const isBouquet = gift.templateSlug === "bikin-buket";
+    const isRekap = gift.templateSlug === "rekap-kita";
+
+    // Keep only template-relevant fields & strip data-URL images so URL stays compact and QR-safe
+    const compactPayload: GiftPayload = {
+      windowNote: gift.payload.windowNote,
+      letterTitle: gift.payload.letterTitle,
+      letterBody: gift.payload.letterBody,
+      questionPrompt: gift.payload.questionPrompt,
+      questionYes: gift.payload.questionYes,
+      questionNo: gift.payload.questionNo,
+      photos: gift.payload.photos.slice(0, 5).map((p) => ({
+        id: p.id,
+        url: p.url.startsWith("data:") ? "" : p.url,
+        caption: p.caption,
+      })),
+      musicTitle: gift.payload.musicTitle,
+      musicMood: gift.payload.musicMood,
+      closingNote: gift.payload.closingNote,
+      stickerNote: gift.payload.stickerNote,
+      ...(isRekap
+        ? {
+            songTitle: gift.payload.songTitle,
+            songArtist: gift.payload.songArtist,
+            favoritePlace: gift.payload.favoritePlace,
+            favoritePlaceNote: gift.payload.favoritePlaceNote,
+            nextYearPromise: gift.payload.nextYearPromise,
+            chatStats: gift.payload.chatStats,
+          }
+        : {}),
+      ...(isBouquet
+        ? {
+            bouquetSlipNote: gift.payload.bouquetSlipNote,
+            bouquetPaper: gift.payload.bouquetPaper,
+            bouquetRibbonText: gift.payload.bouquetRibbonText,
+            bouquetFinaleNote: gift.payload.bouquetFinaleNote,
+            bouquetStems: (gift.payload.bouquetStems || []).map((s) => ({
+              ...s,
+              photoUrl: s.photoUrl?.startsWith("data:") ? "" : s.photoUrl,
+            })),
+          }
+        : {}),
+    };
+
     const compact: GiftRecord = {
       ...gift,
-      payload: {
-        ...gift.payload,
-        photos: gift.payload.photos.map((p) => ({
-          ...p,
-          url: p.url.startsWith("data:") ? "" : p.url,
-        })),
-      },
+      payload: compactPayload,
     };
     const json = JSON.stringify(compact);
     const bytes = new TextEncoder().encode(json);
