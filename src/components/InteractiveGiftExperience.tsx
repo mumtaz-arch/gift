@@ -208,6 +208,7 @@ export function InteractiveGiftExperience({
   const [noOffset, setNoOffset] = useState({ x: 0, y: 0 });
   const [photoIdx, setPhotoIdx] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
+  const [ribbonPopped, setRibbonPopped] = useState(false);
 
   const triggerSprinkles = () => setBurstKey((k) => k + 1);
 
@@ -238,6 +239,7 @@ export function InteractiveGiftExperience({
     setAnsweredYes(false);
     setNoOffset({ x: 0, y: 0 });
     setPhotoIdx(0);
+    setRibbonPopped(false);
     setScene("gift");
   };
 
@@ -289,9 +291,16 @@ export function InteractiveGiftExperience({
   };
 
   const handlePullRibbon = () => {
+    if (ribbonPopped) return;
+    setRibbonPopped(true);
     soundEngine.ribbonPull();
+    setTimeout(() => soundEngine.unlock(), 180);
     triggerSprinkles();
-    setScene("window");
+    setTimeout(() => triggerSprinkles(), 420);
+    setTimeout(() => {
+      setRibbonPopped(false);
+      setScene("window");
+    }, 1550);
   };
 
   const bgGradient = WRAP_GRADIENTS[gift.wrapStyle] || WRAP_GRADIENTS.lavender;
@@ -390,7 +399,108 @@ export function InteractiveGiftExperience({
                 ))}
               </div>
 
-              {unlocked ? (
+              {ribbonPopped ? (
+                /* HEBOH RIBBON-POP CELEBRATION: SUNBURST RAYS + BALLOONS + FLYING STICKERS */
+                <motion.div
+                  key="ribbon-pop-explosion"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="relative z-20 flex h-full w-full flex-col items-center justify-center overflow-hidden"
+                >
+                  {/* Spinning Golden Sunburst Light Rays */}
+                  <motion.div
+                    initial={{ scale: 0.4, opacity: 0, rotate: 0 }}
+                    animate={{ scale: 1.5, opacity: 0.35, rotate: 35 }}
+                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    className="pointer-events-none absolute h-[520px] w-[520px] rounded-full"
+                    style={{
+                      background:
+                        "repeating-conic-gradient(from 0deg, rgba(255,217,120,0.45) 0deg 10deg, transparent 10deg 22deg)",
+                    }}
+                  />
+
+                  {/* Big Editorial Reveal Heading Behind Burst */}
+                  <motion.div
+                    initial={{ y: 24, opacity: 0, scale: 0.85 }}
+                    animate={{ y: -110, opacity: 1, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 220, damping: 16 }}
+                    className="relative z-10 text-center"
+                  >
+                    <p className="font-display text-[10px] font-black uppercase tracking-[0.26em] text-[#ffd978]">
+                      KADO DARI {(gift.senderName || "AKU").toUpperCase()}
+                    </p>
+                    <h2 className="mt-1 font-editorial text-4xl font-bold text-white drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]">
+                      Untuk {gift.recipientName || "Kamu"}
+                    </h2>
+                  </motion.div>
+
+                  {/* Floating Pastel Balloons with Strings */}
+                  {[
+                    { x: -118, y: -90, color: "#ffd978", delay: 0.02 },
+                    { x: 112, y: -65, color: "#ff8ec4", delay: 0.08 },
+                    { x: -88, y: 78, color: "#9ef0c8", delay: 0.12 },
+                    { x: 96, y: 85, color: "#7f63f4", delay: 0.05 },
+                    { x: -32, y: 120, color: "#ff7a59", delay: 0.1 },
+                  ].map((b, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ x: 0, y: 20, scale: 0, opacity: 0 }}
+                      animate={{ x: b.x, y: b.y - 30, scale: 1, opacity: 1 }}
+                      transition={{
+                        duration: 1.25,
+                        delay: b.delay,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="pointer-events-none absolute z-20 flex flex-col items-center"
+                    >
+                      <span
+                        style={{ backgroundColor: b.color }}
+                        className="h-11 w-9 rounded-full border-2 border-white shadow-lg"
+                      />
+                      <span className="h-9 w-[1.5px] bg-white/60" />
+                    </motion.div>
+                  ))}
+
+                  {/* Flying Sticker Pills, Wax Seal & Kraft Envelope Bursting Out */}
+                  {[
+                    { x: -82, y: -55, rot: -12, bg: "#ffd978", fg: "#2b1d52", text: gift.payload.questionYes?.slice(0, 14) || "Spesial 💛" },
+                    { x: 78, y: -74, rot: 11, bg: "#9e2a2b", fg: "#ffffff", text: `dari ${gift.senderName || "Aku"}` },
+                    { x: -72, y: 12, rot: -8, bg: "#7c2238", fg: "#ffffff", text: `✨ ${template.title.id}` },
+                    { x: 96, y: -12, rot: 14, bg: "#d8b080", fg: "#2b1d52", text: "💌" },
+                    { x: -16, y: -96, rot: -15, bg: "#b83236", fg: "#ffd978", text: "❤️" },
+                  ].map((s, i) => (
+                    <motion.span
+                      key={i}
+                      initial={{ x: 0, y: 25, scale: 0, rotate: 0, opacity: 0 }}
+                      animate={{ x: s.x, y: s.y, scale: 1, rotate: s.rot, opacity: 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 240,
+                        damping: 14,
+                        delay: 0.04 * i,
+                      }}
+                      style={{ backgroundColor: s.bg, color: s.fg }}
+                      className="sticker-pill pointer-events-none absolute z-30 whitespace-nowrap rounded-full px-3.5 py-1 font-display text-xs font-black"
+                    >
+                      {s.text}
+                    </motion.span>
+                  ))}
+
+                  {/* Happy Open Gift Box at Center */}
+                  <motion.div
+                    initial={{ scale: 0.9, y: 0 }}
+                    animate={{ scale: [1, 1.12, 1], y: 28 }}
+                    transition={{ duration: 0.45 }}
+                    className="relative z-20"
+                  >
+                    <GiftMascotIcon
+                      variant={gift.wrapStyle || "lavender"}
+                      className="h-28 w-28 drop-shadow-[0_16px_28px_rgba(0,0,0,0.45)]"
+                    />
+                  </motion.div>
+                </motion.div>
+              ) : unlocked ? (
                 /* UNLOCKED STATE: CREAM BOX + RED RIBBON + DRAGGABLE PULL RING + SMALL TILTED TAG */
                 <motion.div
                   key="unlocked-pull-ribbon"
