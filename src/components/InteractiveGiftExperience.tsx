@@ -29,6 +29,7 @@ import { MemoryRadioStage } from "./scenes/MemoryRadioStage";
 import { TicketFlightStage } from "./scenes/TicketFlightStage";
 import { ClawMachineStage } from "./scenes/ClawMachineStage";
 import { StickerSheetScene } from "./scenes/StickerSheetScene";
+import { AmbientSparkles, SprinkleBurst } from "./ParticleEffects";
 
 export type GiftSceneId =
   | "gift"
@@ -107,6 +108,9 @@ export function InteractiveGiftExperience({
   const [answeredYes, setAnsweredYes] = useState(false);
   const [noOffset, setNoOffset] = useState({ x: 0, y: 0 });
   const [photoIdx, setPhotoIdx] = useState(0);
+  const [burstKey, setBurstKey] = useState(0);
+
+  const triggerSprinkles = () => setBurstKey((k) => k + 1);
 
   const usePatternLock =
     template.slug === "lampu-kangen" && gift.lockType === "pin";
@@ -149,6 +153,7 @@ export function InteractiveGiftExperience({
     if (next.length === expected.length) {
       if (next === expected) {
         soundEngine.unlock();
+        triggerSprinkles();
         setUnlocked(true);
       } else {
         soundEngine.error();
@@ -186,6 +191,7 @@ export function InteractiveGiftExperience({
 
   const handlePullRibbon = () => {
     soundEngine.ribbonPull();
+    triggerSprinkles();
     setScene("window");
   };
 
@@ -237,6 +243,10 @@ export function InteractiveGiftExperience({
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {/* Ambient Twinkling Stars & Confetti Sprinkle Burst Layer */}
+      <AmbientSparkles />
+      <SprinkleBurst burstKey={burstKey} />
 
       {/* FULL-BLEED SCENE STAGE */}
       <div className="relative flex flex-1 w-full h-full">
@@ -814,6 +824,7 @@ export function InteractiveGiftExperience({
                     type="button"
                     onClick={() => {
                       soundEngine.sparkle();
+                      triggerSprinkles();
                       setAnsweredYes(true);
                     }}
                     className="sticker-pill w-full rounded-full bg-[#9ef0c8] py-3.5 font-display text-sm font-black text-plum cursor-pointer"
