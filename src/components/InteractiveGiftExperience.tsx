@@ -162,11 +162,14 @@ export function getScenesForTemplate(
 export const GIFT_SCENES = getScenesForTemplate("surat-bersegel");
 
 const WRAP_GRADIENTS: Record<WrapStyle, string> = {
-  lavender: "from-[#121928] via-[#151e30] to-[#0e1422]",
+  auto: "from-[#121928] via-[#151e30] to-[#0e1422]",
+  lavender: "from-[#1b1636] via-[#261f4d] to-[#130f26]",
   sunny: "from-[#211710] via-[#2c1e14] to-[#140d08]",
   rose: "from-[#261120] via-[#36162d] to-[#170914]",
+  red: "from-[#291014] via-[#3d171c] to-[#1a090c]",
   mint: "from-[#0e2420] via-[#13332d] to-[#081714]",
   midnight: "from-[#0d1020] via-[#141933] to-[#090b17]",
+  kraft: "from-[#241a12] via-[#362619] to-[#17100a]",
 };
 
 interface InteractiveGiftExperienceProps {
@@ -522,7 +525,7 @@ export function InteractiveGiftExperience({
                     transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
                   >
                     <GiftMascotIcon
-                      variant="burgundy"
+                      variant={gift.wrapStyle || "burgundy"}
                       className="w-24 h-24 drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
                     />
                   </motion.div>
@@ -1087,13 +1090,11 @@ export function InteractiveGiftExperience({
 
           {/* SCENE 6: FULL-BLEED INTERACTIVE MEMORY STICKER SHEET */}
           {scene === "closing" && (
-            <div className="flex h-full w-full items-center justify-center bg-[#2b1d52] px-5 py-10">
-              <StickerSheetScene
-                gift={gift}
-                template={template}
-                onReplay={handleReset}
-              />
-            </div>
+            <StickerSheetScene
+              gift={gift}
+              template={template}
+              onReplay={handleReset}
+            />
           )}
         </AnimatePresence>
       </div>

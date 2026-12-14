@@ -2,7 +2,15 @@ import { getSupabaseClient } from "./supabase";
 import type { Locale } from "./i18n";
 import type { ChatStats } from "./wa-parser";
 
-export type WrapStyle = "lavender" | "sunny" | "rose" | "mint" | "midnight";
+export type WrapStyle =
+  | "auto"
+  | "lavender"
+  | "sunny"
+  | "mint"
+  | "rose"
+  | "red"
+  | "midnight"
+  | "kraft";
 export type LockType = "none" | "pin" | "date" | "word";
 
 export interface GiftPhoto {

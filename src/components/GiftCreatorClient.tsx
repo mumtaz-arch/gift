@@ -32,7 +32,7 @@ import {
   type GiftSceneId,
 } from "./InteractiveGiftExperience";
 import { useLanguage, type Locale } from "@/lib/i18n";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo, GiftMascotIcon } from "./BrandLogo";
 import { StickerIllustration } from "./StickerIllustration";
 import { parseWhatsAppChat } from "@/lib/wa-parser";
 
@@ -48,12 +48,15 @@ const IDEA_WINDOWS = [
   "Pelan-pelan aja bukanya, jangan buru-buru ya ✨",
 ];
 
-const WRAP_OPTIONS: { id: WrapStyle; label: string; color: string }[] = [
-  { id: "lavender", label: "Lavender", color: "#5b3df5" },
-  { id: "sunny", label: "Kunyit", color: "#d9822b" },
-  { id: "rose", label: "Mawar", color: "#c9346e" },
-  { id: "mint", label: "Mint", color: "#1c7c63" },
-  { id: "midnight", label: "Malam", color: "#1d2247" },
+const WRAP_OPTIONS: { id: WrapStyle; label: string }[] = [
+  { id: "auto", label: "Sesuai template" },
+  { id: "lavender", label: "Lilac" },
+  { id: "sunny", label: "Kuning" },
+  { id: "mint", label: "Mint" },
+  { id: "rose", label: "Pink" },
+  { id: "red", label: "Merah" },
+  { id: "midnight", label: "Biru malam" },
+  { id: "kraft", label: "Kertas kraft" },
 ];
 
 export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
@@ -733,27 +736,54 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                     )}
 
                     {step.key === "wrap" && (
-                      <div className="flex flex-wrap gap-2.5">
-                        {WRAP_OPTIONS.map((w) => (
-                          <button
-                            key={w.id}
-                            type="button"
-                            onClick={() =>
-                              setDraft((p) => ({ ...p, wrapStyle: w.id }))
-                            }
-                            className={`flex items-center gap-2 rounded-full border-2 px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
-                              draft.wrapStyle === w.id
-                                ? "border-plum bg-[#ffd978] text-plum shadow-xs"
-                                : "border-plum/12 bg-white text-plum hover:bg-lavender/40"
-                            }`}
-                          >
-                            <span
-                              className="h-3.5 w-3.5 rounded-full border border-white"
-                              style={{ backgroundColor: w.color }}
-                            />
-                            {w.label}
-                          </button>
-                        ))}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-extrabold text-plum">
+                            Kertas kado
+                          </span>
+                          <span className="rounded-full bg-lavender px-2 py-0.5 text-[10px] font-bold text-plum/60">
+                            opsional
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          {WRAP_OPTIONS.map((w) => {
+                            const active = draft.wrapStyle === w.id;
+                            return (
+                              <button
+                                key={w.id}
+                                type="button"
+                                onClick={() => {
+                                  setDraft((p) => ({ ...p, wrapStyle: w.id }));
+                                  setActiveScene("gift");
+                                }}
+                                className={`flex flex-col items-center justify-between gap-2 rounded-2xl p-3 transition-all cursor-pointer ${
+                                  active
+                                    ? "bg-white border-2 border-[#5b3df5] shadow-md -rotate-1"
+                                    : "bg-[#f5f2fb] border-2 border-transparent hover:bg-lavender/70"
+                                }`}
+                              >
+                                <div className="flex h-16 w-16 items-center justify-center">
+                                  {w.id === "auto" ? (
+                                    <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-plum/25 font-display text-[11px] font-bold text-plum/50">
+                                      auto
+                                    </span>
+                                  ) : (
+                                    <GiftMascotIcon
+                                      variant={w.id}
+                                      className="h-16 w-16"
+                                    />
+                                  )}
+                                </div>
+                                <span className="font-display text-[11px] font-extrabold text-plum">
+                                  {w.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[11px] text-plum/55">
+                          Kotak kado yang pertama kali dilihat penerima sebelum membuka kunci.
+                        </p>
                       </div>
                     )}
 
