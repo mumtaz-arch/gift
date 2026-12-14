@@ -118,15 +118,18 @@ export function HeartQrCode({
   return (
     <div className="flex flex-col items-center">
       {/* Heart-Framed QR Sticker Container */}
-      <div className="relative flex items-center justify-center p-7">
+      <div
+        className="relative flex items-center justify-center"
+        style={{ width: size + 112, height: size + 104 }}
+      >
         {/* Decorative Heart Silhouette SVG behind QR */}
         <svg
           viewBox="0 0 260 250"
-          className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_12px_22px_rgba(255,95,162,0.32)]"
+          className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_12px_22px_rgba(255,95,162,0.34)]"
           aria-hidden="true"
         >
           <path
-            d="M130 236 C32 174 12 96 58 46 C86 16 118 28 130 52 C142 28 174 16 202 46 C248 96 228 174 130 236 Z"
+            d="M130 242 C24 176 4 94 52 40 C82 6 118 22 130 48 C142 22 178 6 208 40 C256 94 236 176 130 242 Z"
             fill="#ff5fa2"
             stroke="#ffffff"
             strokeWidth="8"
@@ -137,16 +140,16 @@ export function HeartQrCode({
         {/* Crisp White Scannable QR Box with Centered Heart Badge */}
         <div
           ref={qrWrapRef}
-          className="relative z-10 flex items-center justify-center rounded-2xl bg-white p-2.5 shadow-md"
+          className="relative z-10 -mt-3 flex items-center justify-center rounded-2xl bg-white p-2 shadow-md"
         >
           <QRCodeCanvas
             value={url || "https://giftmu.com"}
-            size={size}
+            size={Math.round(size * 0.78)}
             level="H"
             fgColor="#2b1d52"
             bgColor="#ffffff"
           />
-          <span className="pointer-events-none absolute flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#ff3d7f] shadow-sm">
+          <span className="pointer-events-none absolute flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#ff3d7f] shadow-sm">
             <Heart className="w-4 h-4 text-white fill-white" />
           </span>
         </div>
