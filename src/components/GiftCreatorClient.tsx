@@ -1,0 +1,777 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  Check,
+  ChevronDown,
+  RotateCcw,
+  Sparkles,
+  Upload,
+  Plus,
+  Trash2,
+  Copy,
+  ExternalLink,
+  X,
+} from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import type { GiftTemplate } from "@/data/templates";
+import {
+  clearDraft,
+  createDefaultDraft,
+  loadDraft,
+  publishGift,
+  saveDraft,
+  type GiftRecord,
+  type LockType,
+  type WrapStyle,
+} from "@/lib/gift-storage";
+import {
+  GIFT_SCENES,
+  InteractiveGiftExperience,
+  type GiftSceneId,
+} from "./InteractiveGiftExperience";
+import { useLanguage, type Locale } from "@/lib/i18n";
+import { BrandLogo } from "./BrandLogo";
+
+const IDEA_LETTERS = [
+  "Terima kasih sudah jadi tempat pulang paling nyaman di tahun ini. Setiap hal kecil bareng kamu selalu terasa cukup dan hangat.\n\nSemoga kita terus punya banyak alasan untuk ketawa bareng.",
+  "Maaf kalau akhir-akhir ini aku sering bikin kamu capek atau salah paham. Aku benar-benar menghargai kesabaran dan kehadiranmu di hidupku.\n\nYuk kita mulai lagi pelan-pelan ya.",
+  "Selamat bertambah usia! Semoga tahun ini membawa lebih banyak ketenangan, tawa, dan mimpi yang satu per satu terwujud. Aku selalu bangga sama kamu.",
+];
+
+const IDEA_WINDOWS = [
+  "Usap embunnya pelan-pelan ya, ada sesuatu di baliknya.",
+  "Hujan di luar deras banget, tapi ingat kamu selalu bikin hangat.",
+  "Pelan-pelan aja bukanya, jangan buru-buru ya ✨",
+];
+
+const WRAP_OPTIONS: { id: WrapStyle; label: string; color: string }[] = [
+  { id: "lavender", label: "Lavender", color: "#5b3df5" },
+  { id: "sunny", label: "Kunyit", color: "#d9822b" },
+  { id: "rose", label: "Mawar", color: "#c9346e" },
+  { id: "mint", label: "Mint", color: "#1c7c63" },
+  { id: "midnight", label: "Malam", color: "#1d2247" },
+];
+
+export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
+  const { locale, t } = useLanguage();
+  const [draft, setDraft] = useState<GiftRecord>(() =>
+    createDefaultDraft(template.slug, template.title.id)
+  );
+  const [hydrated, setHydrated] = useState(false);
+  const [openStep, setOpenStep] = useState<number>(1);
+  const [activeScene, setActiveScene] = useState<GiftSceneId>("gift");
+  const [publishing, setPublishing] = useState(false);
+  const [publishedResult, setPublishedResult] = useState<{
+    gift: GiftRecord;
+    storedIn: "supabase" | "local";
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const loaded = loadDraft(template.slug, template.title[locale]);
+    setDraft(loaded);
+    setHydrated(true);
+  }, [template.slug, template.title, locale]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    saveDraft(template.slug, draft);
+  }, [draft, hydrated, template.slug]);
+
+  const updatePayload = <K extends keyof GiftRecord["payload"]>(
+    key: K,
+    value: GiftRecord["payload"][K]
+  ) => {
+    setDraft((prev) => ({
+      ...prev,
+      payload: { ...prev.payload, [key]: value },
+    }));
+  };
+
+  const handleStartOver = () => {
+    clearDraft(template.slug);
+    setDraft(createDefaultDraft(template.slug, template.title[locale]));
+    setActiveScene("gift");
+    setOpenStep(1);
+  };
+
+  const handlePhotoUpload = (
+    photoId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = typeof reader.result === "string" ? reader.result : "";
+      updatePayload(
+        "photos",
+        draft.payload.photos.map((p) => (p.id === photoId ? { ...p, url } : p))
+      );
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePublish = async () => {
+    setPublishing(true);
+    try {
+      const res = await publishGift(draft);
+      setPublishedResult(res);
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const shareUrl =
+    publishedResult && typeof window !== "undefined"
+      ? `${window.location.origin}/kado/${publishedResult.gift.slug}`
+      : "";
+
+  const handleCopyLink = () => {
+    if (!shareUrl) return;
+    navigator.clipboard.writeText(shareUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const steps = [
+    { num: 1, title: "Untuk siapa", scene: "gift" as GiftSceneId },
+    { num: 2, title: "Jendela & Momen pembuka", scene: "window" as GiftSceneId },
+    { num: 3, title: "Surat utama", scene: "letter" as GiftSceneId },
+    { num: 4, title: "Pertanyaan interaktif", scene: "question" as GiftSceneId },
+    { num: 5, title: "Foto kenangan kita", scene: "photos" as GiftSceneId },
+    { num: 6, title: "Musik & penutup", scene: "closing" as GiftSceneId },
+    { num: 7, title: "Bungkus kado", scene: "gift" as GiftSceneId },
+    { num: 8, title: "Kunci rahasia", scene: "gift" as GiftSceneId },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* TOP EDITOR BAR */}
+      <header className="sticky top-0 z-40 border-b border-plum/10 bg-[#f3ecff]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 py-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/" className="shrink-0">
+              <BrandLogo size="sm" />
+            </Link>
+            <span className="hidden sm:inline-block h-5 w-px bg-plum/15" />
+            <span className="truncate rounded-full bg-white px-3 py-1 font-display text-xs font-extrabold text-plum border border-plum/10">
+              {template.title[locale]}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#9ef0c8] px-3 py-1 font-display text-xs font-extrabold text-plum">
+              <Check className="w-3.5 h-3.5" />
+              {t.saved}
+            </span>
+            <button
+              type="button"
+              onClick={handleStartOver}
+              className="inline-flex items-center gap-1.5 rounded-full border border-plum/15 bg-white px-3 py-1.5 font-display text-xs font-bold text-plum hover:bg-lavender/60 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t.startOver}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MAIN 2-COLUMN CREATOR WORKSPACE */}
+      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 px-4 sm:px-6 py-8">
+        {/* LEFT COLUMN: 8-STEP ACCORDION FORM */}
+        <div className="flex flex-col gap-4 pb-28">
+          {/* Gift Language Picker */}
+          <div className="rounded-3xl border border-plum/10 bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <span className="font-display text-xs font-extrabold uppercase tracking-wider text-plum/60">
+              {t.giftLanguage}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {(
+                [
+                  { code: "id", label: "Indonesia" },
+                  { code: "en", label: "English" },
+                  { code: "my", label: "Melayu" },
+                ] as { code: Locale; label: string }[]
+              ).map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() =>
+                    setDraft((prev) => ({ ...prev, language: lang.code }))
+                  }
+                  className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                    draft.language === lang.code
+                      ? "bg-plum text-white"
+                      : "bg-lavender/70 text-plum hover:bg-lavender"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 8 Collapsible Steps */}
+          {steps.map((step) => {
+            const isOpen = openStep === step.num;
+            return (
+              <div
+                key={step.num}
+                className="overflow-hidden rounded-[26px] border border-plum/10 bg-white shadow-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenStep(isOpen ? 0 : step.num);
+                    setActiveScene(step.scene);
+                  }}
+                  className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-lavender/30 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lavender font-display text-xs font-black text-violet-brand">
+                      {step.num}
+                    </span>
+                    <span className="heading-rubik text-base font-extrabold text-plum">
+                      {step.title}
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`w-4 h-4 text-plum/60 transition-transform ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isOpen && (
+                  <div className="border-t border-plum/8 px-5 py-5 space-y-4">
+                    {step.num === 1 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Nama penerima
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.recipientName}
+                            onChange={(e) =>
+                              setDraft((p) => ({
+                                ...p,
+                                recipientName: e.target.value,
+                              }))
+                            }
+                            placeholder="Sekar"
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Nama pengirim (kamu)
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.senderName}
+                            onChange={(e) =>
+                              setDraft((p) => ({
+                                ...p,
+                                senderName: e.target.value,
+                              }))
+                            }
+                            placeholder="Bima"
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {step.num === 2 && (
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <label className="text-xs font-bold text-plum/70">
+                            Kalimat pembuka di balik kaca / kartu
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updatePayload(
+                                "windowNote",
+                                IDEA_WINDOWS[
+                                  Math.floor(Math.random() * IDEA_WINDOWS.length)
+                                ]
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-full bg-lavender px-2.5 py-1 text-[11px] font-bold text-violet-brand hover:bg-lavender-deep cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3" /> {t.giveMeIdea}
+                          </button>
+                        </div>
+                        <textarea
+                          rows={3}
+                          maxLength={140}
+                          value={draft.payload.windowNote}
+                          onChange={(e) =>
+                            updatePayload("windowNote", e.target.value)
+                          }
+                          className="w-full rounded-2xl border border-plum/15 bg-lavender/25 p-3.5 text-sm font-medium text-plum focus:border-violet-brand focus:outline-none"
+                        />
+                        <p className="mt-1 text-right text-[11px] text-plum/45">
+                          {draft.payload.windowNote.length}/140
+                        </p>
+                      </div>
+                    )}
+
+                    {step.num === 3 && (
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Judul / sapaan surat
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.payload.letterTitle}
+                            onChange={(e) =>
+                              updatePayload("letterTitle", e.target.value)
+                            }
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-xs font-bold text-plum/70">
+                              Isi surat
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updatePayload(
+                                  "letterBody",
+                                  IDEA_LETTERS[
+                                    Math.floor(Math.random() * IDEA_LETTERS.length)
+                                  ]
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-full bg-lavender px-2.5 py-1 text-[11px] font-bold text-violet-brand hover:bg-lavender-deep cursor-pointer"
+                            >
+                              <Sparkles className="w-3 h-3" /> {t.giveMeIdea}
+                            </button>
+                          </div>
+                          <textarea
+                            rows={5}
+                            maxLength={600}
+                            value={draft.payload.letterBody}
+                            onChange={(e) =>
+                              updatePayload("letterBody", e.target.value)
+                            }
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 p-3.5 text-sm font-medium text-plum leading-relaxed focus:border-violet-brand focus:outline-none"
+                          />
+                          <p className="mt-1 text-right text-[11px] text-plum/45">
+                            {draft.payload.letterBody.length}/600
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {step.num === 4 && (
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Pertanyaan di akhir surat
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.payload.questionPrompt}
+                            onChange={(e) =>
+                              updatePayload("questionPrompt", e.target.value)
+                            }
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                              Tombol Ya
+                            </label>
+                            <input
+                              type="text"
+                              value={draft.payload.questionYes}
+                              onChange={(e) =>
+                                updatePayload("questionYes", e.target.value)
+                              }
+                              className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-3.5 py-2 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                              Tombol Tidak (lucu-lucuan)
+                            </label>
+                            <input
+                              type="text"
+                              value={draft.payload.questionNo}
+                              onChange={(e) =>
+                                updatePayload("questionNo", e.target.value)
+                              }
+                              className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-3.5 py-2 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {step.num === 5 && (
+                      <div className="space-y-3">
+                        {draft.payload.photos.map((photo, idx) => (
+                          <div
+                            key={photo.id}
+                            className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-2xl border border-plum/10 bg-lavender/25 p-3"
+                          >
+                            <label className="flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-plum/20 bg-white hover:border-violet-brand">
+                              {photo.url ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={photo.url}
+                                  alt={photo.caption}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <Upload className="w-5 h-5 text-plum/45" />
+                              )}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handlePhotoUpload(photo.id, e)}
+                                className="hidden"
+                              />
+                            </label>
+                            <div className="flex-1 w-full">
+                              <input
+                                type="text"
+                                value={photo.caption}
+                                onChange={(e) =>
+                                  updatePayload(
+                                    "photos",
+                                    draft.payload.photos.map((p) =>
+                                      p.id === photo.id
+                                        ? { ...p, caption: e.target.value }
+                                        : p
+                                    )
+                                  )
+                                }
+                                placeholder={`Catatan foto #${idx + 1}`}
+                                className="w-full rounded-xl border border-plum/12 bg-white px-3 py-2 text-xs font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                              />
+                            </div>
+                            {draft.payload.photos.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updatePayload(
+                                    "photos",
+                                    draft.payload.photos.filter(
+                                      (p) => p.id !== photo.id
+                                    )
+                                  )
+                                }
+                                className="p-2 text-plum/45 hover:text-rose-500 cursor-pointer"
+                                aria-label="Remove photo"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                        {draft.payload.photos.length < 5 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updatePayload("photos", [
+                                ...draft.payload.photos,
+                                {
+                                  id: `p-${Date.now()}`,
+                                  url: "",
+                                  caption: "Kenangan baru kita ✨",
+                                },
+                              ])
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-full border border-plum/15 bg-white px-4 py-2 text-xs font-bold text-plum hover:bg-lavender/50 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Tambah foto (maks 5)
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {step.num === 6 && (
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Pesan penutup di lembar stiker
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.payload.closingNote}
+                            onChange={(e) =>
+                              updatePayload("closingNote", e.target.value)
+                            }
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Catatan kecil tulisan tangan
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.payload.stickerNote}
+                            onChange={(e) =>
+                              updatePayload("stickerNote", e.target.value)
+                            }
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {step.num === 7 && (
+                      <div className="flex flex-wrap gap-2.5">
+                        {WRAP_OPTIONS.map((w) => (
+                          <button
+                            key={w.id}
+                            type="button"
+                            onClick={() =>
+                              setDraft((p) => ({ ...p, wrapStyle: w.id }))
+                            }
+                            className={`flex items-center gap-2 rounded-full border-2 px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                              draft.wrapStyle === w.id
+                                ? "border-plum bg-[#ffd978] text-plum shadow-xs"
+                                : "border-plum/12 bg-white text-plum hover:bg-lavender/40"
+                            }`}
+                          >
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-white"
+                              style={{ backgroundColor: w.color }}
+                            />
+                            {w.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {step.num === 8 && (
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-2">
+                          {(
+                            [
+                              { id: "pin", label: "PIN 4 Angka" },
+                              { id: "word", label: "Kata Rahasia" },
+                              { id: "date", label: "Tanggal Spesial" },
+                              { id: "none", label: "Tanpa Kunci" },
+                            ] as { id: LockType; label: string }[]
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                setDraft((p) => ({
+                                  ...p,
+                                  lockType: opt.id,
+                                  lockCode:
+                                    opt.id === "pin"
+                                      ? "1234"
+                                      : opt.id === "word"
+                                      ? "sayang"
+                                      : opt.id === "date"
+                                      ? "14022026"
+                                      : "",
+                                }))
+                              }
+                              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                                draft.lockType === opt.id
+                                  ? "bg-plum text-white"
+                                  : "bg-lavender text-plum hover:bg-lavender-deep"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {draft.lockType !== "none" && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                                Kode kunci
+                              </label>
+                              <input
+                                type="text"
+                                maxLength={draft.lockType === "pin" ? 4 : 24}
+                                value={draft.lockCode}
+                                onChange={(e) =>
+                                  setDraft((p) => ({
+                                    ...p,
+                                    lockCode: e.target.value,
+                                  }))
+                                }
+                                className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2 text-sm font-bold text-plum focus:border-violet-brand focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                                Petunjuk (hint)
+                              </label>
+                              <input
+                                type="text"
+                                value={draft.lockHint}
+                                onChange={(e) =>
+                                  setDraft((p) => ({
+                                    ...p,
+                                    lockHint: e.target.value,
+                                  }))
+                                }
+                                placeholder="Misal: tanggal jadian kita"
+                                className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {/* STICKY DARK PUBLISH BAR */}
+          <div className="sticky bottom-4 z-30 flex items-center justify-between gap-4 rounded-full bg-plum px-5 py-3 text-white shadow-[0_14px_34px_-6px_rgba(43,29,82,0.55)]">
+            <p className="text-xs sm:text-sm font-semibold text-white/90">
+              {t.everythingFilled}
+            </p>
+            <button
+              type="button"
+              disabled={publishing}
+              onClick={handlePublish}
+              className="rounded-full bg-[#ffd978] px-6 py-2.5 font-display text-xs sm:text-sm font-black text-plum shadow-sm transition-transform hover:scale-[1.03] active:scale-95 disabled:opacity-60 cursor-pointer"
+            >
+              {publishing ? "Menerbitkan..." : t.publishBtn}
+            </button>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: STICKY PHONE LIVE PREVIEW */}
+        <div className="lg:sticky lg:top-20 lg:self-start">
+          <div className="rounded-[34px] border-2 border-white bg-white/85 p-5 shadow-[0_18px_40px_-14px_rgba(43,29,82,0.16)]">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="font-display text-xs font-extrabold uppercase tracking-wider text-plum/60">
+                {t.livePreview}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveScene("gift")}
+                className="text-xs font-bold text-violet-brand hover:underline cursor-pointer"
+              >
+                {t.replayFromStart}
+              </button>
+            </div>
+
+            {/* Scene-jump pills */}
+            <div className="mb-4 flex flex-wrap gap-1.5">
+              {GIFT_SCENES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setActiveScene(s.id)}
+                  className={`rounded-full px-3 py-1 font-display text-[11px] font-bold transition-colors cursor-pointer ${
+                    activeScene === s.id
+                      ? "bg-plum text-white"
+                      : "bg-lavender/75 text-plum/80 hover:bg-lavender"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mx-auto max-w-[340px]">
+              <InteractiveGiftExperience
+                gift={draft}
+                template={template}
+                controlledScene={activeScene}
+                onSceneChange={setActiveScene}
+              />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* PUBLISH SUCCESS MODAL WITH LINK & QR CODE */}
+      {publishedResult && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-plum/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md rounded-[32px] border-2 border-white bg-[#f8f4ff] p-6 sm:p-8 text-center shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setPublishedResult(null)}
+              className="absolute right-4 top-4 rounded-full bg-white p-2 text-plum/60 hover:text-plum cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <span className="sticker-pill inline-block -rotate-2 rounded-full bg-[#9ef0c8] px-3.5 py-1 font-display text-xs font-black text-plum">
+              🎉 Kado siap dikirim!
+            </span>
+
+            <h2 className="heading-rubik mt-3 text-2xl sm:text-3xl font-black text-plum">
+              Untuk {publishedResult.gift.recipientName}
+            </h2>
+            <p className="mt-1 text-xs text-plum/65">
+              Tersimpan di{" "}
+              <strong>
+                {publishedResult.storedIn === "supabase"
+                  ? "Supabase Database"
+                  : "Browser Lokal (tambahkan env Supabase untuk sinkronisasi cloud)"}
+              </strong>
+            </p>
+
+            {/* Scannable QR Code */}
+            <div className="my-5 inline-flex rounded-3xl border-2 border-plum/10 bg-white p-4 shadow-sm">
+              <QRCodeSVG value={shareUrl || "https://giftmu.com"} size={156} fgColor="#2b1d52" />
+            </div>
+
+            {/* Shareable Link Box */}
+            <div className="flex items-center gap-2 rounded-full border border-plum/15 bg-white p-1.5 pl-4">
+              <span className="flex-1 truncate text-left text-xs font-bold text-plum">
+                {shareUrl}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex items-center gap-1 rounded-full bg-plum px-4 py-2 font-display text-xs font-bold text-white hover:bg-violet-brand cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {copied ? t.copied : t.copyLink}
+              </button>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <Link
+                href={`/kado/${publishedResult.gift.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#ffd978] px-5 py-2.5 font-display text-xs font-black text-plum hover:brightness-95"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                {t.openGift}
+              </Link>
+              <Link
+                href="/kado-saya"
+                className="inline-flex items-center gap-1.5 rounded-full border border-plum/15 bg-white px-5 py-2.5 font-display text-xs font-bold text-plum hover:bg-lavender/50"
+              >
+                {t.navMyGifts}
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
