@@ -5,7 +5,7 @@ import {
   Fraunces,
   Caveat,
   Space_Mono,
-  Big_Shoulders_Display,
+  Big_Shoulders,
   Press_Start_2P,
 } from "next/font/google";
 import "./globals.css";
@@ -46,7 +46,7 @@ const spaceMono = Space_Mono({
   display: "swap",
 });
 
-const bigShoulders = Big_Shoulders_Display({
+const bigShoulders = Big_Shoulders({
   variable: "--font-big-shoulders",
   subsets: ["latin"],
   weight: ["700", "800", "900"],

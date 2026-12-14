@@ -96,7 +96,7 @@ export function createDefaultDraft(
     lockCode: "1234",
     lockHint: "Kode demo: 1234",
     openCount: 0,
-    createdAt: new Date().toISOString(),
+    createdAt: "2026-01-01T00:00:00.000Z",
   };
 }
 

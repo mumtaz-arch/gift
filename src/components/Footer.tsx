@@ -75,7 +75,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-white/55">
-          <p>© {new Date().getFullYear()} giftmu. Built with Next.js, Framer Motion & Supabase.</p>
+          <p>© 2026 giftmu. Built with Next.js, Framer Motion & Supabase.</p>
           <p>Digital stationery · Sticker-book experience</p>
         </div>
       </div>
