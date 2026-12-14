@@ -27,7 +27,7 @@ import {
   type WrapStyle,
 } from "@/lib/gift-storage";
 import {
-  GIFT_SCENES,
+  getScenesForTemplate,
   InteractiveGiftExperience,
   type GiftSceneId,
 } from "./InteractiveGiftExperience";
@@ -170,16 +170,31 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const steps = [
-    { num: 1, title: "Untuk siapa", scene: "gift" as GiftSceneId },
-    { num: 2, title: "Jendela & Momen pembuka", scene: "window" as GiftSceneId },
-    { num: 3, title: "Surat utama", scene: "letter" as GiftSceneId },
-    { num: 4, title: "Pertanyaan interaktif", scene: "question" as GiftSceneId },
-    { num: 5, title: "Foto kenangan kita", scene: "photos" as GiftSceneId },
-    { num: 6, title: "Musik & penutup", scene: "closing" as GiftSceneId },
-    { num: 7, title: "Bungkus kado", scene: "gift" as GiftSceneId },
-    { num: 8, title: "Kunci rahasia", scene: "gift" as GiftSceneId },
-  ];
+  const isRekap = template.slug === "rekap-kita";
+  const scenePills = getScenesForTemplate(template.slug);
+
+  const steps = isRekap
+    ? [
+        { num: 1, key: "who", title: "Untuk siapa", scene: "gift" as GiftSceneId },
+        { num: 2, key: "opening", title: "Pembuka", scene: "window" as GiftSceneId },
+        { num: 3, key: "recap", title: "Kartu rekap", scene: "rekap-cards" as GiftSceneId },
+        { num: 4, key: "songplace", title: "Lagu & tempat", scene: "rekap-cards" as GiftSceneId },
+        { num: 5, key: "photos", title: "5 Momen terbaik", scene: "rekap-cards" as GiftSceneId },
+        { num: 6, key: "promise", title: "Janji tahun depan", scene: "rekap-countdown" as GiftSceneId },
+        { num: 7, key: "music", title: "Musik & penutup", scene: "closing" as GiftSceneId },
+        { num: 8, key: "wrap", title: "Bungkus kado", scene: "gift" as GiftSceneId },
+        { num: 9, key: "lock", title: "Kunci rahasia", scene: "gift" as GiftSceneId },
+      ]
+    : [
+        { num: 1, key: "who", title: "Untuk siapa", scene: "gift" as GiftSceneId },
+        { num: 2, key: "opening", title: "Jendela & Momen pembuka", scene: "window" as GiftSceneId },
+        { num: 3, key: "letter", title: "Surat utama", scene: "letter" as GiftSceneId },
+        { num: 4, key: "question", title: "Pertanyaan interaktif", scene: "question" as GiftSceneId },
+        { num: 5, key: "photos", title: "Foto kenangan kita", scene: "photos" as GiftSceneId },
+        { num: 6, key: "music", title: "Musik & penutup", scene: "closing" as GiftSceneId },
+        { num: 7, key: "wrap", title: "Bungkus kado", scene: "gift" as GiftSceneId },
+        { num: 8, key: "lock", title: "Kunci rahasia", scene: "gift" as GiftSceneId },
+      ];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -326,7 +341,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                   className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-lavender/30 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#5b3df5] font-display text-sm font-black text-white shadow-xs">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-plum font-display text-sm font-black text-white shadow-xs">
                       {step.num}
                     </span>
                     <span className="heading-rubik text-base font-extrabold text-plum">
@@ -342,7 +357,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
 
                 {isOpen && (
                   <div className="border-t border-plum/8 px-5 py-5 space-y-4">
-                    {step.num === 1 && (
+                    {step.key === "who" && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <label className="block text-xs font-bold text-plum/70 mb-1.5">
@@ -381,7 +396,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 2 && (
+                    {step.key === "opening" && (
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
                           <label className="text-xs font-bold text-plum/70">
@@ -417,7 +432,96 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 3 && (
+                    {step.key === "recap" && (
+                      <div className="space-y-3">
+                        <p className="text-xs text-plum/70 leading-relaxed">
+                          Kartu rekap otomatis menampilkan statistik dari file <strong>chat.txt WhatsApp</strong> yang kamu impor di atas (total pesan, streak harian, kuis kata sayang, dan bulan paling seru).
+                        </p>
+                        {draft.payload.chatStats ? (
+                          <div className="grid grid-cols-2 gap-2.5 rounded-2xl bg-lavender/40 p-3.5 text-xs font-bold text-plum">
+                            <div>💬 {draft.payload.chatStats.totalMessages.toLocaleString("id-ID")} pesan</div>
+                            <div>🔥 {draft.payload.chatStats.streakDays} hari streak</div>
+                            <div>💛 {draft.payload.chatStats.sayangCount.toLocaleString("id-ID")}× sayang</div>
+                            <div>📅 {draft.payload.chatStats.bestMonth}</div>
+                          </div>
+                        ) : (
+                          <div className="rounded-2xl bg-[#fff8ec] border border-plum/10 p-3.5 text-xs font-semibold text-plum/75">
+                            Belum impor chat WhatsApp — sedang memakai angka contoh (312× kangen, Oktober 2026).
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {step.key === "songplace" && (
+                      <div className="space-y-3.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                              Judul lagu kita tahun ini
+                            </label>
+                            <input
+                              type="text"
+                              value={draft.payload.songTitle || ""}
+                              onChange={(e) => updatePayload("songTitle", e.target.value)}
+                              placeholder="Bergema Sampai Selamanya"
+                              className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                              Penyanyi / artis
+                            </label>
+                            <input
+                              type="text"
+                              value={draft.payload.songArtist || ""}
+                              onChange={(e) => updatePayload("songArtist", e.target.value)}
+                              placeholder="Nadhif Basalamah"
+                              className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Tempat favorit kita tahun ini
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.payload.favoritePlace || ""}
+                            onChange={(e) => updatePayload("favoritePlace", e.target.value)}
+                            placeholder="Kafe langganan & jalan malam berdua"
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Kenapa tempat ini spesial?
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.payload.favoritePlaceNote || ""}
+                            onChange={(e) => updatePayload("favoritePlaceNote", e.target.value)}
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {step.key === "promise" && (
+                      <div>
+                        <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                          Janji tahun depan (muncul setelah kembang api)
+                        </label>
+                        <textarea
+                          rows={4}
+                          maxLength={320}
+                          value={draft.payload.nextYearPromise || ""}
+                          onChange={(e) => updatePayload("nextYearPromise", e.target.value)}
+                          className="w-full rounded-2xl border border-plum/15 bg-lavender/25 p-3.5 text-sm font-medium text-plum leading-relaxed focus:border-violet-brand focus:outline-none"
+                        />
+                      </div>
+                    )}
+
+                    {step.key === "letter" && (
                       <div className="space-y-4">
                         <div>
                           <label className="block text-xs font-bold text-plum/70 mb-1.5">
@@ -468,7 +572,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 4 && (
+                    {step.key === "question" && (
                       <div className="space-y-3">
                         <div>
                           <label className="block text-xs font-bold text-plum/70 mb-1.5">
@@ -514,7 +618,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 5 && (
+                    {step.key === "photos" && (
                       <div className="space-y-3">
                         {draft.payload.photos.map((photo, idx) => (
                           <div
@@ -597,7 +701,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 6 && (
+                    {step.key === "music" && (
                       <div className="space-y-4">
                         <div>
                           <label className="block text-xs font-bold text-plum/70 mb-1.5">
@@ -628,7 +732,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 7 && (
+                    {step.key === "wrap" && (
                       <div className="flex flex-wrap gap-2.5">
                         {WRAP_OPTIONS.map((w) => (
                           <button
@@ -653,7 +757,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                       </div>
                     )}
 
-                    {step.num === 8 && (
+                    {step.key === "lock" && (
                       <div className="space-y-4">
                         <div className="flex flex-wrap gap-2">
                           {(
@@ -773,7 +877,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
         <div className="lg:sticky lg:top-20 lg:self-start flex flex-col items-center">
           {/* Scene-jump pills floating directly on stationery canvas */}
           <div className="mb-4 flex max-w-[360px] flex-wrap justify-center gap-1.5">
-            {GIFT_SCENES.map((s) => (
+            {scenePills.map((s) => (
               <button
                 key={s.id}
                 type="button"

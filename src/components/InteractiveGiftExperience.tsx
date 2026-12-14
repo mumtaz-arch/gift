@@ -29,21 +29,36 @@ import { StickerSheetScene } from "./scenes/StickerSheetScene";
 export type GiftSceneId =
   | "gift"
   | "window"
+  | "rekap-cards"
+  | "rekap-countdown"
   | "seal"
   | "letter"
   | "question"
   | "photos"
   | "closing";
 
-export const GIFT_SCENES: { id: GiftSceneId; label: string }[] = [
-  { id: "gift", label: "Kado" },
-  { id: "window", label: "Momen" },
-  { id: "seal", label: "Segel" },
-  { id: "letter", label: "Surat" },
-  { id: "question", label: "Tanya" },
-  { id: "photos", label: "Foto" },
-  { id: "closing", label: "Stiker" },
-];
+export function getScenesForTemplate(templateSlug: string): { id: GiftSceneId; label: string }[] {
+  if (templateSlug === "rekap-kita") {
+    return [
+      { id: "gift", label: "Kado" },
+      { id: "window", label: "Tahun ini, kita…" },
+      { id: "rekap-cards", label: "Kartu rekap" },
+      { id: "rekap-countdown", label: "Hitung mundur" },
+      { id: "closing", label: "Lembar stiker" },
+    ];
+  }
+  return [
+    { id: "gift", label: "Kado" },
+    { id: "window", label: "Momen" },
+    { id: "seal", label: "Segel" },
+    { id: "letter", label: "Surat" },
+    { id: "question", label: "Tanya" },
+    { id: "photos", label: "Foto" },
+    { id: "closing", label: "Stiker" },
+  ];
+}
+
+export const GIFT_SCENES = getScenesForTemplate("surat-bersegel");
 
 const WRAP_GRADIENTS: Record<WrapStyle, string> = {
   lavender: "from-[#121928] via-[#151e30] to-[#0e1422]",
@@ -419,7 +434,7 @@ export function InteractiveGiftExperience({
           )}
 
           {/* SCENE 1: FULL-BLEED TEMPLATE-SPECIFIC INTERACTIVE WORLDS */}
-          {scene === "window" && (
+          {(scene === "window" || scene === "rekap-cards" || scene === "rekap-countdown") && (
             <div key="window-world" className="relative flex h-full w-full items-center justify-center">
               {template.themeStyle === "cake" ? (
                 <BirthdayCakeStage
@@ -429,7 +444,14 @@ export function InteractiveGiftExperience({
               ) : template.themeStyle === "rekap" ? (
                 <YearInReviewStage
                   gift={gift}
-                  onComplete={() => setScene("letter")}
+                  initialSlide={
+                    scene === "rekap-countdown"
+                      ? 6
+                      : scene === "rekap-cards"
+                      ? 1
+                      : 0
+                  }
+                  onComplete={() => setScene("closing")}
                 />
               ) : template.themeStyle === "receipt" || template.themeStyle === "ticket" ? (
                 <div className="flex h-full w-full items-center justify-center bg-[#2c1f16] p-5">

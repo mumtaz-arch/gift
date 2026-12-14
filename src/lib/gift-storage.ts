@@ -23,6 +23,11 @@ export interface GiftPayload {
   musicMood: "rainy" | "musicbox" | "lofi" | "acoustic";
   closingNote: string;
   stickerNote: string;
+  songTitle?: string;
+  songArtist?: string;
+  favoritePlace?: string;
+  favoritePlaceNote?: string;
+  nextYearPromise?: string;
   chatStats?: ChatStats;
 }
 
@@ -77,6 +82,12 @@ export function createDefaultGiftPayload(templateTitle: string): GiftPayload {
     musicMood: "musicbox",
     closingNote: "Terima kasih sudah membuka kadoku pelan-pelan.",
     stickerNote: "Simpan halaman ini kapan pun kamu lagi kangen ya ✨",
+    songTitle: "Bergema Sampai Selamanya",
+    songArtist: "Nadhif Basalamah",
+    favoritePlace: "Kafe langganan & jalan malam berdua",
+    favoritePlaceNote: "Tempat paling sering bikin lupa waktu kalau lagi sama kamu.",
+    nextYearPromise:
+      "Tahun depan aku janji tetap jadi tempat pulang paling sabar, lebih sering dengerin ceritamu, dan bikin lebih banyak kenangan seru bareng kamu.",
   };
 }
 
