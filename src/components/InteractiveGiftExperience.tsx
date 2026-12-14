@@ -309,6 +309,20 @@ export function InteractiveGiftExperience({
     ? gift.payload.photos
     : [{ id: "empty", url: "", caption: "Kenangan manis kita" }];
 
+  // Auto-advance Instagram Story / Reels timer when on "photos" scene
+  useEffect(() => {
+    if (scene !== "photos") return;
+    const timer = setTimeout(() => {
+      if (photoIdx < photos.length - 1) {
+        setPhotoIdx((i) => i + 1);
+      } else {
+        setScene("closing");
+      }
+    }, 4500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, photoIdx, photos.length]);
+
   // Real draggable ribbon pull-tab motion values
   const pullY = useMotionValue(0);
   const lidRotate = useTransform(pullY, [0, 90], [-7, -42]);
@@ -1100,84 +1114,105 @@ export function InteractiveGiftExperience({
             </motion.div>
           )}
 
-          {/* SCENE 5: FULL-BLEED POLAROID TABLE */}
+          {/* SCENE 5: FULL-BLEED CINEMATIC STORIES / REELS PHOTO PLAYER */}
           {scene === "photos" && (
             <motion.div
               key="photos"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="relative flex h-full w-full flex-col items-center justify-center bg-[#f6efe4] px-6 text-plum"
-              style={{
-                backgroundImage:
-                  "radial-gradient(rgba(74,46,28,0.1) 1.2px, transparent 1.2px)",
-                backgroundSize: "18px 18px",
-              }}
+              className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-black text-white"
             >
-              <span className="mb-3 font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-plum/55">
-                FOTO KENANGAN ({photoIdx + 1}/{photos.length})
-              </span>
-
-              <div className="relative w-full max-w-[265px] -rotate-2 rounded-xl bg-white p-3 pb-6 shadow-[0_18px_36px_rgba(43,29,82,0.18)]">
-                {/* Washi tape top */}
-                <span className="pointer-events-none absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-2 rounded-xs bg-[#ffd978]/85 shadow-xs" />
-
-                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-lavender">
-                  {photos[photoIdx]?.url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={photos[photoIdx].url}
-                      alt={photos[photoIdx].caption}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <StickerIllustration
-                      slug={template.slug}
-                      motif={template.motif}
-                      accent={template.accent}
-                      secondary={template.secondary}
-                      size="md"
-                    />
-                  )}
-                </div>
-                <p className="mt-3 text-center font-hand text-2xl font-bold text-plum">
-                  {photos[photoIdx]?.caption || "Kenangan manis kita"}
-                </p>
+              {/* Top Story Segmented Progress Bars */}
+              <div className="relative z-30 flex gap-1.5 px-4 pt-4 pr-24">
+                {photos.map((p, idx) => (
+                  <div
+                    key={p.id}
+                    className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"
+                  >
+                    {idx < photoIdx ? (
+                      <div className="h-full w-full bg-white" />
+                    ) : idx === photoIdx ? (
+                      <motion.div
+                        key={`prog-${photoIdx}`}
+                        initial={{ width: "0%" }}
+                        animate={{ width: "100%" }}
+                        transition={{ duration: 4.5, ease: "linear" }}
+                        className="h-full bg-white"
+                      />
+                    ) : null}
+                  </div>
+                ))}
               </div>
 
-              <div className="mt-5 flex items-center justify-between w-full max-w-[265px]">
+              {/* Full-Bleed Photo with Gentle Ken Burns Zoom */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`reel-photo-${photoIdx}`}
+                  initial={{ opacity: 0.4, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1.09 }}
+                  exit={{ opacity: 0.2 }}
+                  transition={{
+                    opacity: { duration: 0.4 },
+                    scale: { duration: 4.5, ease: "linear" },
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={
+                      photos[photoIdx]?.url ||
+                      (photoIdx % 3 === 0
+                        ? "/scenes/rainy-night.jpg"
+                        : photoIdx % 3 === 1
+                        ? "/scenes/kraft-envelope-wood.jpg"
+                        : "/stickers/album-foto.jpg")
+                    }
+                    alt={photos[photoIdx]?.caption || "Kenangan kita"}
+                    className="h-full w-full object-cover"
+                  />
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Subtle Top & Bottom Cinematic Vignettes */}
+              <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/45 via-transparent to-black/75" />
+
+              {/* Tap Zones: Left 35% = Previous, Right 65% = Next / Closing */}
+              <div className="absolute inset-0 z-20 flex">
                 <button
                   type="button"
                   onClick={() => {
                     soundEngine.tap();
-                    setPhotoIdx((i) => (i - 1 + photos.length) % photos.length);
+                    setPhotoIdx((i) => Math.max(0, i - 1));
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-plum shadow-sm hover:bg-lavender cursor-pointer"
-                  aria-label="Previous photo"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.sparkle();
-                    setScene("closing");
-                  }}
-                  className="rounded-full bg-plum px-5 py-2.5 font-display text-xs font-black text-white shadow-sm cursor-pointer"
-                >
-                  Lembar stiker →
-                </button>
+                  className="h-full w-[35%] cursor-pointer focus:outline-none"
+                  aria-label="Foto sebelumnya"
+                />
                 <button
                   type="button"
                   onClick={() => {
                     soundEngine.tap();
-                    setPhotoIdx((i) => (i + 1) % photos.length);
+                    if (photoIdx < photos.length - 1) {
+                      setPhotoIdx((i) => i + 1);
+                    } else {
+                      soundEngine.sparkle();
+                      setScene("closing");
+                    }
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-plum shadow-sm hover:bg-lavender cursor-pointer"
-                  aria-label="Next photo"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                  className="h-full w-[65%] cursor-pointer focus:outline-none"
+                  aria-label="Foto berikutnya"
+                />
+              </div>
+
+              {/* Bottom-Left Editorial Counter & Big Serif Caption */}
+              <div className="pointer-events-none relative z-30 mt-auto px-6 pb-8 text-left">
+                <p className="font-mono text-xs font-bold tracking-[0.2em] text-white/80 drop-shadow">
+                  {String(photoIdx + 1).padStart(2, "0")} /{" "}
+                  {String(photos.length).padStart(2, "0")}
+                </p>
+                <h3 className="mt-1.5 font-editorial text-3xl font-bold leading-tight text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)]">
+                  {photos[photoIdx]?.caption || "Kenangan manis kita"}
+                </h3>
               </div>
             </motion.div>
           )}
