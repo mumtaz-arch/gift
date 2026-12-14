@@ -35,13 +35,18 @@ export function StickerSheetScene({
   const [replySent, setReplySent] = useState(false);
   const [replyText, setReplyText] = useState("");
 
+  const fallbackPhotos = [
+    "/scenes/rainy-night.jpg",
+    "/scenes/kraft-envelope-wood.jpg",
+    "/stickers/album-foto.jpg",
+  ];
+
   const stickers: SheetSticker[] = [
     ...(gift.payload.photos.slice(0, 3).map((p, idx) => ({
       id: `photo-${idx}`,
       kind: "photo" as const,
       label: p.caption || `Foto ${idx + 1}`,
-      photoUrl: p.url,
-      emoji: idx === 0 ? "🌅" : idx === 1 ? "☕" : "📸",
+      photoUrl: p.url || fallbackPhotos[idx % fallbackPhotos.length],
       bg: "#ffffff",
       x: 24 + idx * 26,
       y: 44 + (idx % 2) * 18,
@@ -51,7 +56,7 @@ export function StickerSheetScene({
       id: "wax",
       kind: "icon",
       label: "Segel",
-      emoji: "🔴",
+      emoji: "❤️",
       bg: "#9e2a2b",
       x: 78,
       y: 26,
@@ -59,9 +64,9 @@ export function StickerSheetScene({
     },
     {
       id: "env",
-      kind: "icon",
+      kind: "photo",
       label: "Amplop",
-      emoji: "💌",
+      photoUrl: "/stickers/surat-bersegel.jpg",
       bg: "#d8b080",
       x: 22,
       y: 74,
@@ -220,15 +225,18 @@ export function StickerSheetScene({
           </p>
         )}
 
-        {/* Placed Stickers on the Sheet */}
+        {/* Placed Stickers on the Sheet (Draggable!) */}
         {placed.map((s) => (
           <motion.div
             key={s.id}
+            drag
+            dragMomentum={false}
             initial={{ scale: 0, rotate: s.rotate - 16 }}
             animate={{ scale: 1, rotate: s.rotate }}
+            whileDrag={{ scale: 1.12, zIndex: 30 }}
             transition={{ type: "spring", stiffness: 360, damping: 18 }}
             style={{ left: `${s.x}%`, top: `${s.y}%` }}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+            className="absolute -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing touch-none"
           >
             {s.kind === "photo" ? (
               <div className="h-14 w-14 overflow-hidden rounded-lg border-[3px] border-white bg-white shadow-md flex items-center justify-center">
