@@ -23,19 +23,17 @@ export function SealedLetterStage({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Draw frosted condensation glass
     ctx.globalCompositeOperation = "source-over";
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "rgba(218, 232, 245, 0.90)");
-    grad.addColorStop(1, "rgba(182, 204, 224, 0.93)");
+    grad.addColorStop(0, "rgba(214, 228, 242, 0.92)");
+    grad.addColorStop(1, "rgba(176, 198, 220, 0.94)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle condensation droplets
     ctx.fillStyle = "rgba(255,255,255,0.45)";
-    for (let i = 0; i < 42; i++) {
-      const rx = ((i * 67) % canvas.width);
-      const ry = ((i * 43) % canvas.height);
+    for (let i = 0; i < 65; i++) {
+      const rx = (i * 73) % canvas.width;
+      const ry = (i * 59) % canvas.height;
       const rr = (i % 3) + 1.2;
       ctx.beginPath();
       ctx.arc(rx, ry, rr, 0, Math.PI * 2);
@@ -53,12 +51,12 @@ export function SealedLetterStage({
     const y = ((clientY - rect.top) / rect.height) * canvas.height;
 
     ctx.globalCompositeOperation = "destination-out";
-    const radial = ctx.createRadialGradient(x, y, 6, x, y, 30);
+    const radial = ctx.createRadialGradient(x, y, 10, x, y, 42);
     radial.addColorStop(0, "rgba(0,0,0,1)");
     radial.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = radial;
     ctx.beginPath();
-    ctx.arc(x, y, 30, 0, Math.PI * 2);
+    ctx.arc(x, y, 42, 0, Math.PI * 2);
     ctx.fill();
 
     setWipedCount((prev) => {
@@ -75,116 +73,113 @@ export function SealedLetterStage({
   return (
     <motion.div
       key="sealed-letter-window"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      className="flex w-full max-w-xs flex-col items-center text-center"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden transition-colors duration-1000 ${
+        cleared
+          ? "bg-gradient-to-b from-[#2f3d5e] via-[#7c6487] to-[#f4b387]"
+          : "bg-gradient-to-b from-[#0f1721] via-[#16202a] to-[#1f2c3a]"
+      }`}
     >
-      <p className="font-display text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#ffd978]">
-        {cleared ? "Hujan mulai reda ✨" : "Usap embunnya"}
-      </p>
+      {/* Warm Blurred Street Bokeh Lights Outside */}
+      <span className="pointer-events-none absolute left-8 bottom-24 h-20 w-20 rounded-full bg-[#ffb547]/40 blur-2xl" />
+      <span className="pointer-events-none absolute right-8 bottom-32 h-24 w-24 rounded-full bg-[#ff7a59]/35 blur-2xl" />
+      <span className="pointer-events-none absolute left-1/2 top-24 h-16 w-16 -translate-x-1/2 rounded-full bg-[#ffd978]/30 blur-2xl" />
 
-      {/* Rainy Night Window Frame */}
-      <div
-        className={`relative mt-3 h-72 w-full overflow-hidden rounded-[28px] border-4 border-[#2b3b4e] shadow-2xl transition-colors duration-700 ${
-          cleared
-            ? "bg-gradient-to-b from-[#2f3d5e] via-[#6e5a7c] to-[#f4b387]"
-            : "bg-gradient-to-b from-[#111a24] via-[#16202a] to-[#1f2c3a]"
-        }`}
-      >
-        {/* Warm Street Bokeh Lights outside window */}
-        <span className="pointer-events-none absolute left-6 bottom-10 h-14 w-14 rounded-full bg-[#ffb547]/40 blur-xl" />
-        <span className="pointer-events-none absolute right-8 bottom-14 h-16 w-16 rounded-full bg-[#ff7a59]/35 blur-xl" />
-        <span className="pointer-events-none absolute left-1/2 top-10 h-12 w-12 -translate-x-1/2 rounded-full bg-[#ffd978]/30 blur-xl" />
+      {/* Subtle Window Frame Mullions */}
+      <span className="pointer-events-none absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-black/25" />
+      <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-black/25" />
 
-        {/* Falling rain streaks */}
-        {!cleared && (
-          <div className="pointer-events-none absolute inset-0 opacity-35">
-            {[12, 28, 46, 63, 78, 90].map((left, idx) => (
-              <motion.span
-                key={left}
-                initial={{ y: -40 }}
-                animate={{ y: 310 }}
-                transition={{
-                  duration: 1.1 + (idx % 3) * 0.25,
-                  repeat: Infinity,
-                  delay: idx * 0.18,
-                  ease: "linear",
-                }}
-                style={{ left: `${left}%` }}
-                className="absolute top-0 h-10 w-[1.5px] rounded-full bg-sky-200"
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Hidden Message Behind Mist */}
-        <div className="relative z-10 flex h-full flex-col items-center justify-center px-6">
-          <p className="font-hand text-2xl font-bold text-[#ffd978]">
-            Untuk {gift.recipientName || "Kamu"}
-          </p>
-          <p className="mt-2 font-editorial text-base leading-relaxed text-[#fff8ec]">
-            “{gift.payload.windowNote}”
-          </p>
+      {/* Animated Rain Streaks */}
+      {!cleared && (
+        <div className="pointer-events-none absolute inset-0 opacity-40">
+          {[10, 22, 36, 48, 62, 74, 86, 94].map((left, idx) => (
+            <motion.span
+              key={left}
+              initial={{ y: -50 }}
+              animate={{ y: 660 }}
+              transition={{
+                duration: 1.05 + (idx % 3) * 0.25,
+                repeat: Infinity,
+                delay: idx * 0.16,
+                ease: "linear",
+              }}
+              style={{ left: `${left}%` }}
+              className="absolute top-0 h-14 w-[1.5px] rounded-full bg-sky-200"
+            />
+          ))}
         </div>
+      )}
 
-        {/* Interactive Frosted Mist Canvas */}
-        <canvas
-          ref={canvasRef}
-          width={300}
-          height={288}
-          onPointerDown={(e) => {
-            isDrawingRef.current = true;
-            wipeAt(e.clientX, e.clientY);
-          }}
-          onPointerMove={(e) => {
-            if (!isDrawingRef.current) return;
-            wipeAt(e.clientX, e.clientY);
-          }}
-          onPointerUp={() => {
-            isDrawingRef.current = false;
-          }}
-          onPointerLeave={() => {
-            isDrawingRef.current = false;
-          }}
-          className={`absolute inset-0 z-20 h-full w-full touch-none cursor-crosshair transition-opacity duration-700 ${
-            cleared ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
-        />
+      {/* Hidden Message Revealed Behind Condensation */}
+      <div className="relative z-10 flex flex-col items-center px-8 text-center">
+        <p className="font-hand text-3xl font-bold text-[#ffd978]">
+          Untuk {gift.recipientName || "Kamu"}
+        </p>
+        <p className="mt-3 font-editorial text-xl leading-relaxed text-[#fff8ec]">
+          “{gift.payload.windowNote}”
+        </p>
 
-        {!cleared && wipedCount < 5 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center">
-            <span className="rounded-full bg-[#16202a]/85 px-3.5 py-1 font-display text-[11px] font-bold text-white shadow">
-              ☁️ Geser jarimu untuk mengusap kaca
-            </span>
-          </div>
+        {cleared && (
+          <motion.button
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            type="button"
+            onClick={() => {
+              soundEngine.tap();
+              onComplete();
+            }}
+            className="sticker-pill mt-8 rounded-full bg-[#ffd978] px-6 py-3 font-display text-xs font-black text-plum cursor-pointer"
+          >
+            Buka amplop bersegel →
+          </motion.button>
         )}
       </div>
 
-      {cleared ? (
-        <motion.button
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          type="button"
-          onClick={() => {
-            soundEngine.tap();
-            onComplete();
-          }}
-          className="sticker-pill mt-5 rounded-full bg-[#ffd978] px-6 py-2.5 font-display text-xs font-black text-plum cursor-pointer"
-        >
-          Buka amplop bersegel →
-        </motion.button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.sparkle();
-            setCleared(true);
-          }}
-          className="mt-3 text-[11px] font-semibold text-white/60 underline underline-offset-2 hover:text-white cursor-pointer"
-        >
-          atau ketuk di sini untuk bersihkan
-        </button>
+      {/* Full-Screen Frosted Condensation Canvas */}
+      <canvas
+        ref={canvasRef}
+        width={340}
+        height={640}
+        onPointerDown={(e) => {
+          isDrawingRef.current = true;
+          wipeAt(e.clientX, e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (!isDrawingRef.current) return;
+          wipeAt(e.clientX, e.clientY);
+        }}
+        onPointerUp={() => {
+          isDrawingRef.current = false;
+        }}
+        onPointerLeave={() => {
+          isDrawingRef.current = false;
+        }}
+        className={`absolute inset-0 z-20 h-full w-full touch-none cursor-crosshair transition-opacity duration-700 ${
+          cleared ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      />
+
+      {/* Bottom Gesture Hint */}
+      {!cleared && (
+        <div className="absolute inset-x-0 bottom-8 z-30 flex flex-col items-center gap-2 px-6">
+          {wipedCount < 5 && (
+            <span className="rounded-full bg-[#16202a]/85 px-4 py-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-white shadow-lg">
+              ☁️ Usap embun di kaca
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.sparkle();
+              setCleared(true);
+            }}
+            className="text-[11px] font-bold text-[#16202a]/70 underline underline-offset-2 cursor-pointer"
+          >
+            atau ketuk di sini
+          </button>
+        </div>
       )}
     </motion.div>
   );

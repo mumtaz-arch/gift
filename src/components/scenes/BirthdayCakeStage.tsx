@@ -56,24 +56,50 @@ export function BirthdayCakeStage({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`flex w-full max-w-xs flex-col items-center rounded-[28px] p-5 text-center transition-colors duration-700 ${
-        isBright
-          ? "bg-[#f5efe6] text-plum border-[3px] border-white shadow-2xl"
-          : "bg-[#0c0a0e] text-white border border-white/15 shadow-2xl"
+      className={`relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-6 pt-16 pb-10 text-center transition-colors duration-700 ${
+        isBright ? "bg-[#f5efe6] text-plum" : "bg-[#0c0a0e] text-white"
       }`}
     >
-      <p
-        className={`font-editorial italic text-base font-bold ${
-          isBright ? "text-plum" : "text-[#ffd978]"
-        }`}
-      >
-        {phase === "light" && "Sengaja lampunya dimatikan dulu…"}
-        {phase === "blow" && `Buat permohonan untuk ${gift.recipientName || "Kamu"} ✨`}
-        {phase === "cut" && "Lampunya nyala! Potong kuenya 🎂"}
-        {phase === "done" && "Selamat ulang tahun!! 🎉"}
-      </p>
+      {/* Draped Glowing Fairy Lights Garland when Bright */}
+      {isBright && (
+        <svg
+          viewBox="0 0 360 70"
+          className="pointer-events-none absolute inset-x-0 top-0 w-full"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 16 Q90 58 180 26 Q270 58 360 16"
+            fill="none"
+            stroke="#c4a47c"
+            strokeWidth="2"
+          />
+          {[45, 95, 145, 215, 265, 315].map((cx, i) => (
+            <circle
+              key={cx}
+              cx={cx}
+              cy={i % 2 === 0 ? 38 : 30}
+              r="5.5"
+              fill={i % 2 === 0 ? "#ffd978" : "#ff8ec4"}
+            />
+          ))}
+        </svg>
+      )}
 
-      {/* Cake Visual with Ambient Halo */}
+      {/* Header Narration */}
+      <div className="relative z-10 mt-4">
+        <p
+          className={`font-editorial italic text-xl font-bold leading-snug ${
+            isBright ? "text-plum" : "text-[#ffd978]"
+          }`}
+        >
+          {phase === "light" && "Sengaja lampunya dimatikan dulu…"}
+          {phase === "blow" && `Buat permohonan untuk ${gift.recipientName || "Kamu"} ✨`}
+          {phase === "cut" && "Lampunya nyala! Potong kuenya 🎂"}
+          {phase === "done" && "Selamat ulang tahun!! 🎉"}
+        </p>
+      </div>
+
+      {/* Interactive Layered Cake on Wooden Table */}
       <div
         onPointerDown={(e) => {
           if (phase === "cut") swipeStartY.current = e.clientY;
@@ -88,15 +114,13 @@ export function BirthdayCakeStage({
             swipeStartY.current = null;
           }
         }}
-        className="relative my-6 flex flex-col items-center select-none"
+        className="relative z-10 flex flex-col items-center select-none"
       >
-        {/* Warm candlelight radial halo */}
         {phase === "blow" && (
-          <span className="pointer-events-none absolute -top-6 h-36 w-36 rounded-full bg-[#ffb547]/30 blur-2xl" />
+          <span className="pointer-events-none absolute -top-10 h-44 w-44 rounded-full bg-[#ffb547]/35 blur-3xl" />
         )}
 
-        {/* Candles Row */}
-        <div className="relative z-10 flex items-end gap-3.5">
+        <div className="relative z-10 flex items-end gap-4">
           {Array.from({ length: TOTAL_CANDLES }).map((_, i) => {
             const isLit =
               (phase === "light" && i < litCount) ||
@@ -104,97 +128,103 @@ export function BirthdayCakeStage({
             const isSmoky = phase === "blow" && i < blownCount;
             return (
               <div key={i} className="flex flex-col items-center">
-                <div className="h-7 flex items-end justify-center">
+                <div className="h-8 flex items-end justify-center">
                   {isLit ? (
                     <motion.div
-                      animate={{ scale: [1, 1.16, 0.94, 1] }}
+                      animate={{ scale: [1, 1.18, 0.94, 1] }}
                       transition={{ duration: 0.65, repeat: Infinity }}
                     >
-                      <Flame className="w-6 h-6 text-[#ff8b2e] fill-[#ffd978]" />
+                      <Flame className="w-7 h-7 text-[#ff8b2e] fill-[#ffd978]" />
                     </motion.div>
                   ) : isSmoky ? (
-                    <span className="text-xs opacity-60">💨</span>
+                    <span className="text-sm opacity-60">💨</span>
                   ) : null}
                 </div>
-                <span className="h-10 w-3.5 rounded-t-sm border border-white/60 bg-gradient-to-b from-[#ff8ec4] to-[#ffd978]" />
+                <span className="h-12 w-4 rounded-t-sm border border-white/70 bg-gradient-to-b from-[#ff8ec4] to-[#ffd978]" />
               </div>
             );
           })}
         </div>
 
-        {/* Layered Cake Body */}
         <div className="relative mt-0.5 flex items-center justify-center">
           <motion.div
-            animate={sliced ? { x: -8, rotate: -2 } : {}}
-            className="h-14 w-24 rounded-l-2xl bg-[#6e3f2a] border-t-[6px] border-[#fff5e4]"
+            animate={sliced ? { x: -10, rotate: -3 } : {}}
+            className="h-16 w-28 rounded-l-2xl bg-[#6e3f2a] border-t-[7px] border-[#fff5e4] shadow-lg"
           />
           <motion.div
-            animate={sliced ? { x: 8, rotate: 2 } : {}}
-            className="h-14 w-24 rounded-r-2xl bg-[#6e3f2a] border-t-[6px] border-[#fff5e4]"
+            animate={sliced ? { x: 10, rotate: 3 } : {}}
+            className="h-16 w-28 rounded-r-2xl bg-[#6e3f2a] border-t-[7px] border-[#fff5e4] shadow-lg"
           />
           {sliced && (
-            <Sparkles className="absolute w-7 h-7 text-[#ff5fa2] animate-pulse" />
+            <Sparkles className="absolute w-8 h-8 text-[#ff5fa2] animate-pulse" />
           )}
         </div>
-        <div className="h-2.5 w-52 rounded-full bg-[#d9c7b2]" />
+        <div className="h-3 w-60 rounded-full bg-[#d9c7b2] shadow-sm" />
       </div>
 
-      {/* Phase Controls */}
-      {phase === "light" && (
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.sparkle();
-            const next = litCount + 1;
-            setLitCount(next);
-            if (next >= TOTAL_CANDLES) {
-              setTimeout(() => setPhase("blow"), 350);
-            }
-          }}
-          className="sticker-pill w-full rounded-full bg-[#ffd978] py-2.5 font-display text-xs font-black text-plum cursor-pointer"
-        >
-          🕯️ Nyalakan lilin ({litCount}/{TOTAL_CANDLES})
-        </button>
+      {/* Warm Wooden Tabletop Floor at Bottom */}
+      {isBright && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#d6b792] to-[#e6ccb0]" />
       )}
 
-      {phase === "blow" && (
-        <button
-          type="button"
-          onPointerDown={startBlowing}
-          onPointerUp={stopBlowing}
-          onPointerLeave={stopBlowing}
-          className="sticker-pill w-full rounded-full bg-[#9ef0c8] py-3 font-display text-xs font-black text-plum active:scale-95 transition-transform cursor-pointer"
-        >
-          💨 Tahan tombol ini untuk meniup ({blownCount}/{TOTAL_CANDLES})
-        </button>
-      )}
+      {/* Phase Action Button */}
+      <div className="relative z-10 w-full max-w-[260px]">
+        {phase === "light" && (
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.sparkle();
+              const next = litCount + 1;
+              setLitCount(next);
+              if (next >= TOTAL_CANDLES) {
+                setTimeout(() => setPhase("blow"), 350);
+              }
+            }}
+            className="sticker-pill w-full rounded-full bg-[#ffd978] py-3 font-display text-xs font-black text-plum cursor-pointer"
+          >
+            🕯️ Nyalakan lilin ({litCount}/{TOTAL_CANDLES})
+          </button>
+        )}
 
-      {phase === "cut" && (
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.sparkle();
-            setSliced(true);
-            setPhase("done");
-          }}
-          className="sticker-pill w-full rounded-full bg-[#ff5fa2] py-2.5 font-display text-xs font-black text-white cursor-pointer"
-        >
-          🔪 Geser ke bawah / ketuk untuk potong kue
-        </button>
-      )}
+        {phase === "blow" && (
+          <button
+            type="button"
+            onPointerDown={startBlowing}
+            onPointerUp={stopBlowing}
+            onPointerLeave={stopBlowing}
+            className="sticker-pill w-full rounded-full bg-[#9ef0c8] py-3 font-display text-xs font-black text-plum active:scale-95 transition-transform cursor-pointer"
+          >
+            💨 Tahan untuk meniup ({blownCount}/{TOTAL_CANDLES})
+          </button>
+        )}
 
-      {phase === "done" && (
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.tap();
-            onComplete();
-          }}
-          className="sticker-pill w-full rounded-full bg-plum py-2.5 font-display text-xs font-black text-white cursor-pointer"
-        >
-          Buka kartu ucapan →
-        </button>
-      )}
+        {phase === "cut" && (
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.sparkle();
+              setSliced(true);
+              setPhase("done");
+            }}
+            className="sticker-pill w-full rounded-full bg-[#ff5fa2] py-3 font-display text-xs font-black text-white cursor-pointer"
+          >
+            🔪 Geser ke bawah / ketuk potong kue
+          </button>
+        )}
+
+        {phase === "done" && (
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.tap();
+              onComplete();
+            }}
+            className="sticker-pill w-full rounded-full bg-plum py-3 font-display text-xs font-black text-white cursor-pointer"
+          >
+            Buka kartu ucapan →
+          </button>
+        )}
+      </div>
     </motion.div>
   );
 }

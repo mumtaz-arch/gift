@@ -180,265 +180,247 @@ export function InteractiveGiftExperience({
       className={`relative flex flex-col overflow-hidden bg-gradient-to-b ${bgGradient} text-white select-none ${
         fullScreen
           ? "min-h-screen w-full"
-          : "h-[630px] w-full rounded-[42px] border-[8px] border-plum shadow-[0_24px_50px_-14px_rgba(43,29,82,0.45)]"
+          : "h-[640px] w-full rounded-[42px] border-[8px] border-plum shadow-[0_24px_50px_-14px_rgba(43,29,82,0.45)]"
       }`}
     >
-      {/* Subtle Starry Night Motes */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {[
-          { l: "12%", t: "14%", s: 2 },
-          { l: "26%", t: "8%", s: 1.5 },
-          { l: "78%", t: "16%", s: 2 },
-          { l: "88%", t: "28%", s: 1.5 },
-          { l: "18%", t: "34%", s: 1.5 },
-          { l: "68%", t: "10%", s: 2 },
-          { l: "42%", t: "6%", s: 1.5 },
-        ].map((star, idx) => (
-          <span
-            key={idx}
-            style={{
-              left: star.l,
-              top: star.t,
-              width: `${star.s * 2}px`,
-              height: `${star.s * 2}px`,
-            }}
-            className="absolute rounded-full bg-white/40"
-          />
-        ))}
-      </div>
-      {/* Top HUD controls */}
-      <div className="relative z-20 flex items-center justify-between px-4 pt-4 pb-2">
-        <div className="flex items-center gap-1.5">
-          {GIFT_SCENES.map((s) => (
-            <span
-              key={s.id}
-              className={`h-1.5 rounded-full transition-all ${
-                s.id === scene ? "w-5 bg-[#ffd978]" : "w-1.5 bg-white/25"
-              }`}
-            />
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSoundOn((v) => !v)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white backdrop-blur-sm hover:bg-white/20 transition-colors cursor-pointer"
-            aria-label="Toggle sound"
-          >
-            {soundOn ? (
-              <Volume2 className="w-4 h-4" />
-            ) : (
-              <VolumeX className="w-4 h-4 opacity-70" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-white backdrop-blur-sm hover:bg-white/20 transition-colors cursor-pointer"
-            aria-label="Replay"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        </div>
+      {/* Floating Sound & Replay Controls (Top Right, non-intrusive over full-bleed scenes) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-end gap-2 px-4 pt-4">
+        <button
+          type="button"
+          onClick={() => setSoundOn((v) => !v)}
+          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md hover:bg-black/40 transition-colors cursor-pointer"
+          aria-label="Toggle sound"
+        >
+          {soundOn ? (
+            <Volume2 className="w-4 h-4" />
+          ) : (
+            <VolumeX className="w-4 h-4 opacity-75" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-md hover:bg-black/40 transition-colors cursor-pointer"
+          aria-label="Replay"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+        </button>
       </div>
 
-      {/* Main Scene Stage */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-6 overflow-y-auto">
+      {/* FULL-BLEED SCENE STAGE */}
+      <div className="relative flex flex-1 w-full h-full">
         <AnimatePresence mode="wait">
-          {/* SCENE 0: GIFT LOCK & HANGING CREAM GIFT TAG CARD */}
+          {/* SCENE 0: STARRY NIGHT + BURGUNDY PEEKING BOX + HANGING CREAM TAG */}
           {scene === "gift" && (
             <motion.div
               key="gift"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, y: -16 }}
-              className="flex w-full max-w-[295px] flex-col items-center text-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              className={`relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-b ${bgGradient} px-5 py-10 text-center`}
             >
-              {/* Die-cut Burgundy Polka-dot Peeking Gift Box */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-                className="relative z-10"
-              >
-                <GiftMascotIcon
-                  variant="burgundy"
-                  className="w-24 h-24 drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
-                />
-              </motion.div>
+              {/* Starry Night Motes */}
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                {[
+                  { l: "12%", t: "14%", s: 2 },
+                  { l: "26%", t: "8%", s: 1.5 },
+                  { l: "78%", t: "16%", s: 2 },
+                  { l: "88%", t: "28%", s: 1.5 },
+                  { l: "18%", t: "34%", s: 1.5 },
+                  { l: "68%", t: "10%", s: 2 },
+                  { l: "42%", t: "6%", s: 1.5 },
+                ].map((star, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      left: star.l,
+                      top: star.t,
+                      width: `${star.s * 2}px`,
+                      height: `${star.s * 2}px`,
+                    }}
+                    className="absolute rounded-full bg-white/45"
+                  />
+                ))}
+              </div>
 
-              {/* Thin vertical tag string connecting box to cream tag */}
-              <span className="h-3.5 w-[1.5px] bg-white/35 -mt-1.5" />
+              <div className="relative z-10 flex w-full max-w-[295px] flex-col items-center">
+                <motion.div
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <GiftMascotIcon
+                    variant="burgundy"
+                    className="w-24 h-24 drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
+                  />
+                </motion.div>
 
-              {/* Hanging Cream Paper Gift Tag Card */}
-              <div className="relative w-full rounded-[28px] bg-[#fdf8ee] px-5 pt-4 pb-5 text-plum shadow-[0_18px_36px_rgba(0,0,0,0.38)]">
-                {/* Punch-hole ring at top center */}
-                <span className="mx-auto mb-2.5 block h-3 w-3 rounded-full border-2 border-[#d4cab7] bg-[#151e30]" />
+                <span className="h-3.5 w-[1.5px] bg-white/35 -mt-1.5" />
 
-                <p className="heading-rubik text-xl font-black text-plum">
-                  Untuk {gift.recipientName || "Kamu"}
-                </p>
-                <p className="mt-0.5 text-[11px] font-medium text-plum/60">
-                  dari {gift.senderName || "Seseorang"} ·{" "}
-                  {!unlocked && gift.lockType !== "none"
-                    ? usePatternLock
-                      ? "gambar pola buka"
-                      : "masukkan kode buka"
-                    : "siap dibuka!"}
-                </p>
+                <div className="relative w-full rounded-[28px] bg-[#fdf8ee] px-5 pt-4 pb-5 text-plum shadow-[0_18px_36px_rgba(0,0,0,0.38)]">
+                  <span className="mx-auto mb-2.5 block h-3 w-3 rounded-full border-2 border-[#d4cab7] bg-[#151e30]" />
 
-                {/* 3x3 Pattern Lock */}
-                {!unlocked && usePatternLock && (
-                  <div className="mt-4">
-                    <p className="mb-2.5 text-[11px] font-bold text-violet-brand">
-                      Ketuk 4 titik pola ({patternNodes.length}/4)
-                    </p>
-                    <div className="mx-auto grid w-36 grid-cols-3 gap-4">
-                      {Array.from({ length: 9 }).map((_, idx) => {
-                        const active = patternNodes.includes(idx);
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => handlePatternDot(idx)}
-                            className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all cursor-pointer ${
-                              active
-                                ? "border-plum bg-[#ffd978] scale-110"
-                                : "border-plum/20 bg-[#f0e9db] hover:border-plum/50"
-                            }`}
-                          >
-                            <span
-                              className={`h-2 w-2 rounded-full ${
-                                active ? "bg-plum" : "bg-plum/40"
-                              }`}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                  <p className="heading-rubik text-xl font-black text-plum">
+                    Untuk {gift.recipientName || "Kamu"}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-medium text-plum/60">
+                    dari {gift.senderName || "Seseorang"} ·{" "}
+                    {!unlocked && gift.lockType !== "none"
+                      ? usePatternLock
+                        ? "gambar pola buka"
+                        : "masukkan kode buka"
+                      : "siap dibuka!"}
+                  </p>
 
-                {/* 4 Rounded Square Digit Boxes + Warm Beige Keypad */}
-                {!unlocked && !usePatternLock && gift.lockType === "pin" && (
-                  <div className="mt-4">
-                    <div className="mb-3 flex justify-center gap-2">
-                      {[0, 1, 2, 3].map((i) => {
-                        const char = pinInput[i];
-                        return (
-                          <motion.div
-                            key={i}
-                            animate={pinError ? { x: [-4, 4, -4, 4, 0] } : {}}
-                            className={`flex h-11 w-10 items-center justify-center rounded-xl border-2 font-display text-lg font-black transition-all ${
-                              pinError
-                                ? "border-rose-400 bg-rose-50 text-rose-500"
-                                : char
-                                ? "border-plum bg-white text-plum shadow-xs"
-                                : "border-[#dfd6c5] bg-[#faf4e8] text-plum/30"
-                            }`}
-                          >
-                            {char ? "•" : ""}
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-
-                    {gift.lockHint && (
-                      <p className="mb-3 text-[10px] font-semibold text-plum/50">
-                        {gift.lockHint}
+                  {!unlocked && usePatternLock && (
+                    <div className="mt-4">
+                      <p className="mb-2.5 text-[11px] font-bold text-violet-brand">
+                        Ketuk 4 titik pola ({patternNodes.length}/4)
                       </p>
-                    )}
+                      <div className="mx-auto grid w-36 grid-cols-3 gap-4">
+                        {Array.from({ length: 9 }).map((_, idx) => {
+                          const active = patternNodes.includes(idx);
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => handlePatternDot(idx)}
+                              className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all cursor-pointer ${
+                                active
+                                  ? "border-plum bg-[#ffd978] scale-110"
+                                  : "border-plum/20 bg-[#f0e9db] hover:border-plum/50"
+                              }`}
+                            >
+                              <span
+                                className={`h-2 w-2 rounded-full ${
+                                  active ? "bg-plum" : "bg-plum/40"
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
-                    <div className="grid grid-cols-3 gap-2">
-                      {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                  {!unlocked && !usePatternLock && gift.lockType === "pin" && (
+                    <div className="mt-4">
+                      <div className="mb-3 flex justify-center gap-2">
+                        {[0, 1, 2, 3].map((i) => {
+                          const char = pinInput[i];
+                          return (
+                            <motion.div
+                              key={i}
+                              animate={pinError ? { x: [-4, 4, -4, 4, 0] } : {}}
+                              className={`flex h-11 w-10 items-center justify-center rounded-xl border-2 font-display text-lg font-black transition-all ${
+                                pinError
+                                  ? "border-rose-400 bg-rose-50 text-rose-500"
+                                  : char
+                                  ? "border-plum bg-white text-plum shadow-xs"
+                                  : "border-[#dfd6c5] bg-[#faf4e8] text-plum/30"
+                              }`}
+                            >
+                              {char ? "•" : ""}
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+
+                      {gift.lockHint && (
+                        <p className="mb-3 text-[10px] font-semibold text-plum/50">
+                          {gift.lockHint}
+                        </p>
+                      )}
+
+                      <div className="grid grid-cols-3 gap-2">
+                        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
+                          <button
+                            key={d}
+                            type="button"
+                            onClick={() => handlePinDigit(d)}
+                            className="h-10 rounded-xl bg-[#f0e9db] font-display text-base font-extrabold text-plum hover:bg-[#e6decb] active:scale-95 transition-all cursor-pointer"
+                          >
+                            {d}
+                          </button>
+                        ))}
+                        <div />
                         <button
-                          key={d}
                           type="button"
-                          onClick={() => handlePinDigit(d)}
+                          onClick={() => handlePinDigit("0")}
                           className="h-10 rounded-xl bg-[#f0e9db] font-display text-base font-extrabold text-plum hover:bg-[#e6decb] active:scale-95 transition-all cursor-pointer"
                         >
-                          {d}
+                          0
                         </button>
-                      ))}
-                      <div />
-                      <button
-                        type="button"
-                        onClick={() => handlePinDigit("0")}
-                        className="h-10 rounded-xl bg-[#f0e9db] font-display text-base font-extrabold text-plum hover:bg-[#e6decb] active:scale-95 transition-all cursor-pointer"
-                      >
-                        0
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPinInput((p) => p.slice(0, -1))}
-                        className="flex h-10 items-center justify-center rounded-xl bg-[#f0e9db]/70 text-plum/70 hover:bg-[#e6decb] cursor-pointer"
-                        aria-label="Backspace"
-                      >
-                        <Delete className="w-4 h-4" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setPinInput((p) => p.slice(0, -1))}
+                          className="flex h-10 items-center justify-center rounded-xl bg-[#f0e9db]/70 text-plum/70 hover:bg-[#e6decb] cursor-pointer"
+                          aria-label="Backspace"
+                        >
+                          <Delete className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Word or Date Unlock */}
-                {!unlocked && (gift.lockType === "word" || gift.lockType === "date") && (
-                  <form onSubmit={handleWordSubmit} className="mt-4 space-y-2.5">
-                    {gift.lockHint && (
-                      <p className="text-[11px] font-semibold text-plum/60">
-                        {gift.lockHint}
-                      </p>
-                    )}
-                    <input
-                      type="text"
-                      value={wordInput}
-                      onChange={(e) => {
-                        setWordInput(e.target.value);
-                        setPinError(false);
-                      }}
-                      placeholder={
-                        gift.lockType === "date" ? "DDMMYYYY" : "Ketik kata rahasia..."
-                      }
-                      className="w-full rounded-xl border border-[#dfd6c5] bg-white px-3 py-2 text-center text-sm font-bold text-plum focus:border-violet-brand focus:outline-none"
-                    />
-                    {pinError && (
-                      <p className="text-xs font-semibold text-rose-500">
-                        Belum pas, coba lagi ya!
-                      </p>
-                    )}
-                    <button
-                      type="submit"
-                      className="w-full rounded-full bg-plum py-2.5 font-display text-xs font-extrabold text-white cursor-pointer"
-                    >
-                      Buka kunci
-                    </button>
-                  </form>
-                )}
+                  {!unlocked && (gift.lockType === "word" || gift.lockType === "date") && (
+                    <form onSubmit={handleWordSubmit} className="mt-4 space-y-2.5">
+                      {gift.lockHint && (
+                        <p className="text-[11px] font-semibold text-plum/60">
+                          {gift.lockHint}
+                        </p>
+                      )}
+                      <input
+                        type="text"
+                        value={wordInput}
+                        onChange={(e) => {
+                          setWordInput(e.target.value);
+                          setPinError(false);
+                        }}
+                        placeholder={
+                          gift.lockType === "date" ? "DDMMYYYY" : "Ketik kata rahasia..."
+                        }
+                        className="w-full rounded-xl border border-[#dfd6c5] bg-white px-3 py-2 text-center text-sm font-bold text-plum focus:border-violet-brand focus:outline-none"
+                      />
+                      {pinError && (
+                        <p className="text-xs font-semibold text-rose-500">
+                          Belum pas, coba lagi ya!
+                        </p>
+                      )}
+                      <button
+                        type="submit"
+                        className="w-full rounded-full bg-plum py-2.5 font-display text-xs font-extrabold text-white cursor-pointer"
+                      >
+                        Buka kunci
+                      </button>
+                    </form>
+                  )}
 
-                {unlocked && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mt-4 space-y-3"
-                  >
-                    <p className="text-xs font-bold text-emerald-700">
-                      ✨ Ketemu! Kadonya mulai terbuka...
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handlePullRibbon}
-                      className="sticker-pill w-full rounded-full bg-[#ffd978] px-5 py-3 font-display text-sm font-black text-plum hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
+                  {unlocked && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mt-4 space-y-3"
                     >
-                      🎀 Tarik pita atau ketuk di sini
-                    </button>
-                  </motion.div>
-                )}
+                      <p className="text-xs font-bold text-emerald-700">
+                        ✨ Ketemu! Kadonya mulai terbuka...
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handlePullRibbon}
+                        className="sticker-pill w-full rounded-full bg-[#ffd978] px-5 py-3 font-display text-sm font-black text-plum hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
+                      >
+                        🎀 Tarik pita atau ketuk di sini
+                      </button>
+                    </motion.div>
+                  )}
+                </div>
               </div>
             </motion.div>
           )}
 
-          {/* SCENE 1: 7+ SIGNATURE TEMPLATE-SPECIFIC INTERACTIVE ENGINES */}
+          {/* SCENE 1: FULL-BLEED TEMPLATE-SPECIFIC INTERACTIVE WORLDS */}
           {scene === "window" && (
-            <>
+            <div key="window-world" className="relative flex h-full w-full items-center justify-center">
               {template.themeStyle === "cake" ? (
                 <BirthdayCakeStage
                   gift={gift}
@@ -450,36 +432,44 @@ export function InteractiveGiftExperience({
                   onComplete={() => setScene("letter")}
                 />
               ) : template.themeStyle === "receipt" || template.themeStyle === "ticket" ? (
-                <LoveReceiptStage
-                  gift={gift}
-                  onComplete={() => setScene("letter")}
-                />
+                <div className="flex h-full w-full items-center justify-center bg-[#2c1f16] p-5">
+                  <LoveReceiptStage
+                    gift={gift}
+                    onComplete={() => setScene("letter")}
+                  />
+                </div>
               ) : template.themeStyle === "bouquet" ? (
-                <BouquetShopStage
-                  gift={gift}
-                  onComplete={() => setScene("letter")}
-                />
+                <div className="flex h-full w-full items-center justify-center bg-[#6d8b6a] p-5">
+                  <BouquetShopStage
+                    gift={gift}
+                    onComplete={() => setScene("letter")}
+                  />
+                </div>
               ) : template.themeStyle === "lamp" ? (
-                <MissingLampStage
-                  gift={gift}
-                  onComplete={() => setScene("letter")}
-                />
+                <div className="flex h-full w-full items-center justify-center bg-[#08080a] p-5">
+                  <MissingLampStage
+                    gift={gift}
+                    onComplete={() => setScene("letter")}
+                  />
+                </div>
               ) : template.themeStyle === "piggy" ? (
-                <PiggyBankStage
-                  gift={gift}
-                  onComplete={() => setScene("letter")}
-                />
+                <div className="flex h-full w-full items-center justify-center bg-[#0f0b07] p-5">
+                  <PiggyBankStage
+                    gift={gift}
+                    onComplete={() => setScene("letter")}
+                  />
+                </div>
               ) : template.themeStyle === "pixel" ? (
                 <motion.div
                   key="pixel-stage"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="flex w-full max-w-xs flex-col items-center text-center"
+                  className="flex h-full w-full flex-col items-center justify-center bg-[#181236] px-6 text-center"
                 >
                   <p className="font-pixel text-[11px] text-[#9ef0c8] leading-relaxed">
                     STAGE 1: COLLECT 3 HEARTS
                   </p>
-                  <div className="my-5 flex items-center gap-3">
+                  <div className="my-6 flex items-center gap-3">
                     {[0, 1, 2].map((i) => (
                       <button
                         key={i}
@@ -505,7 +495,7 @@ export function InteractiveGiftExperience({
                     <button
                       type="button"
                       onClick={() => setScene("seal")}
-                      className="mt-5 rounded-full bg-[#9ef0c8] px-5 py-2.5 font-display text-xs font-black text-plum cursor-pointer"
+                      className="mt-6 rounded-full bg-[#9ef0c8] px-6 py-2.5 font-display text-xs font-black text-plum cursor-pointer"
                     >
                       LEVEL CLEAR! LANJUT →
                     </button>
@@ -517,64 +507,96 @@ export function InteractiveGiftExperience({
                   onComplete={() => setScene("seal")}
                 />
               )}
-            </>
+            </div>
           )}
 
-          {/* SCENE 2: CRIMSON WAX SEAL ON CREAM PAPER ENVELOPE */}
+          {/* SCENE 2: FULL-BLEED CREAM PAPER ENVELOPE + CRIMSON WAX SEAL */}
           {scene === "seal" && (
             <motion.div
               key="seal"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.06 }}
-              className="flex w-full max-w-xs flex-col items-center text-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#f6f1e7] px-6 text-center text-plum"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(74,46,28,0.08) 1px, transparent 1px)",
+                backgroundSize: "16px 16px",
+              }}
             >
-              <p className="font-editorial text-lg text-[#ffd978]">
-                Ada surat tersegel untukmu
-              </p>
-              <div className="relative mt-6 flex h-44 w-full items-center justify-center rounded-2xl border-2 border-[#e3d2b0] bg-[#f6f1e7] shadow-2xl">
-                <div className="absolute inset-x-0 top-0 h-20 border-b-2 border-[#d8c198] rounded-b-[50%]" />
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.88 }}
-                  onClick={() => {
-                    soundEngine.sealCrack();
-                    const next = sealTaps + 1;
-                    setSealTaps(next);
-                    if (next >= 2) {
-                      setTimeout(() => setScene("letter"), 240);
-                    }
-                  }}
-                  className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#f8d7dc] bg-[#9e2a2b] shadow-lg cursor-pointer"
-                >
+              {/* Giant edge-to-edge envelope triangular flap */}
+              <svg
+                viewBox="0 0 360 220"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[48%] w-full drop-shadow-[0_10px_14px_rgba(74,46,28,0.12)]"
+                aria-hidden="true"
+              >
+                <path
+                  d="M0 0 H360 V25 L180 205 L0 25 Z"
+                  fill="#efe6d5"
+                  stroke="#dfd2bb"
+                  strokeWidth="2"
+                />
+              </svg>
+
+              {/* Glossy Embossed Crimson Wax Seal right at the flap tip */}
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => {
+                  soundEngine.sealCrack();
+                  const next = sealTaps + 1;
+                  setSealTaps(next);
+                  if (next >= 2) {
+                    setTimeout(() => setScene("letter"), 240);
+                  }
+                }}
+                className="relative z-10 mt-6 flex h-24 w-24 items-center justify-center rounded-full border-[5px] border-[#b83236] bg-gradient-to-br from-[#b83236] via-[#9e2a2b] to-[#731a1c] shadow-[0_14px_26px_rgba(115,26,28,0.45)] cursor-pointer"
+              >
+                <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#f8d7dc]/40">
                   <Heart className="w-8 h-8 text-[#ffd978] fill-[#ffd978]" />
-                </motion.button>
-              </div>
-              <p className="mt-4 text-xs text-white/75">
+                </span>
+              </motion.button>
+
+              <p className="relative z-10 mt-8 font-editorial text-xl font-bold text-[#4a2e1c]">
+                Untuk {gift.recipientName || "Kamu"}
+              </p>
+              <p className="relative z-10 mt-2 font-display text-xs font-bold uppercase tracking-widest text-[#4a2e1c]/60">
                 {sealTaps === 0
-                  ? "Ketuk segel lilin 2x untuk membukanya"
+                  ? "Ketuk segel lilin 2× untuk membuka"
                   : "Sekali lagi untuk memecahkan segel!"}
               </p>
             </motion.div>
           )}
 
-          {/* SCENE 3: WARM EDITORIAL LETTER */}
+          {/* SCENE 3: FULL-BLEED LINED STATIONERY LETTER WITH WASHI TAPE */}
           {scene === "letter" && (
             <motion.div
               key="letter"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              className="w-full max-w-xs"
+              exit={{ opacity: 0, y: -12 }}
+              className="relative flex h-full w-full flex-col justify-between overflow-y-auto bg-[#fff8ec] px-7 pt-14 pb-8 text-left text-[#4a2e1c]"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(184,92,56,0.12) 28px)",
+              }}
             >
-              <div className="rounded-3xl border-2 border-[#ead9b7] bg-[#fff8ec] p-5 text-left text-[#2b1d52] shadow-2xl">
-                <p className="font-editorial text-lg font-bold text-[#4a2e1c] leading-snug">
-                  {gift.payload.letterTitle}
+              {/* Decorative Washi Tape Strip at Top Center */}
+              <span className="pointer-events-none absolute left-1/2 top-4 h-5 w-24 -translate-x-1/2 -rotate-2 rounded-sm bg-[#ffb3d6]/65 shadow-xs" />
+
+              <div>
+                <p className="font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#b85c38]/75">
+                  SURAT UNTUK {(gift.recipientName || "KAMU").toUpperCase()}
                 </p>
-                <p className="mt-3 whitespace-pre-line text-xs sm:text-[13px] leading-relaxed text-[#4a2e1c]/90">
+                <h3 className="mt-3 font-editorial text-2xl font-bold leading-snug text-[#3a2214]">
+                  {gift.payload.letterTitle}
+                </h3>
+                <p className="mt-4 whitespace-pre-line text-[13.5px] leading-[28px] text-[#4a2e1c]/90 font-medium">
                   {gift.payload.letterBody}
                 </p>
-                <p className="mt-5 font-hand text-2xl font-bold text-[#b85c38] text-right">
+                <p className="mt-6 font-hand text-3xl font-bold text-[#b85c38] text-right">
                   — {gift.senderName || "Aku"}
                 </p>
               </div>
@@ -585,36 +607,44 @@ export function InteractiveGiftExperience({
                   soundEngine.tap();
                   setScene("question");
                 }}
-                className="mt-4 w-full rounded-full bg-[#ffd978] py-2.5 font-display text-xs font-black text-plum cursor-pointer"
+                className="mt-8 w-full rounded-full bg-plum py-3 font-display text-xs font-black text-white shadow-md hover:bg-plum-deep cursor-pointer"
               >
                 Lanjut →
               </button>
             </motion.div>
           )}
 
-          {/* SCENE 4: PLAYFUL QUESTION */}
+          {/* SCENE 4: FULL-BLEED PLAYFUL QUESTION */}
           {scene === "question" && (
             <motion.div
               key="question"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex w-full max-w-xs flex-col items-center text-center"
+              className="relative flex h-full w-full flex-col items-center justify-center bg-[#f3ecff] px-7 text-center text-plum"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(43,29,82,0.09) 1.25px, transparent 1.25px)",
+                backgroundSize: "18px 18px",
+              }}
             >
-              <Sparkles className="w-8 h-8 text-[#ffd978] mb-3" />
-              <p className="font-editorial text-xl font-bold leading-snug text-white">
+              <span className="sticker-pill mb-4 -rotate-3 rounded-full bg-[#ffd978] px-3.5 py-1 font-display text-[11px] font-black text-plum">
+                SATU PERTANYAAN
+              </span>
+              <Sparkles className="w-7 h-7 text-violet-brand mb-3" />
+              <p className="font-editorial text-2xl font-bold leading-snug text-plum">
                 {gift.payload.questionPrompt}
               </p>
 
               {!answeredYes ? (
-                <div className="mt-6 flex flex-col w-full gap-2.5">
+                <div className="mt-7 flex flex-col w-full max-w-[260px] gap-3">
                   <button
                     type="button"
                     onClick={() => {
                       soundEngine.sparkle();
                       setAnsweredYes(true);
                     }}
-                    className="sticker-pill w-full rounded-full bg-[#9ef0c8] py-3 font-display text-sm font-black text-plum cursor-pointer"
+                    className="sticker-pill w-full rounded-full bg-[#9ef0c8] py-3.5 font-display text-sm font-black text-plum cursor-pointer"
                   >
                     {gift.payload.questionYes}
                   </button>
@@ -634,19 +664,19 @@ export function InteractiveGiftExperience({
                         y: (Math.random() - 0.5) * 35,
                       })
                     }
-                    className="w-full rounded-full bg-white/12 py-2.5 font-display text-xs font-bold text-white/75 cursor-pointer"
+                    className="w-full rounded-full border border-plum/15 bg-white py-2.5 font-display text-xs font-bold text-plum/65 cursor-pointer"
                   >
                     {gift.payload.questionNo}
                   </motion.button>
                 </div>
               ) : (
                 <motion.div
-                  initial={{ scale: 0.85, opacity: 0 }}
+                  initial={{ scale: 0.88, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="mt-6 space-y-4 w-full"
+                  className="mt-7 space-y-4 w-full max-w-[260px]"
                 >
-                  <div className="rounded-2xl bg-[#9ef0c8]/20 border border-[#9ef0c8]/50 p-4 text-sm font-bold text-[#9ef0c8]">
-                    🎉 Yeay! Jawabannya sudah tersimpan di hati!
+                  <div className="sticker-pill rounded-2xl bg-[#9ef0c8] p-4 text-sm font-black text-plum">
+                    🎉 Yeay! Jawabannya tersimpan di hati!
                   </div>
                   <button
                     type="button"
@@ -654,7 +684,7 @@ export function InteractiveGiftExperience({
                       soundEngine.tap();
                       setScene("photos");
                     }}
-                    className="w-full rounded-full bg-[#ffd978] py-2.5 font-display text-xs font-black text-plum cursor-pointer"
+                    className="w-full rounded-full bg-plum py-3 font-display text-xs font-black text-white cursor-pointer"
                   >
                     Lihat foto kenangan kita →
                   </button>
@@ -663,17 +693,29 @@ export function InteractiveGiftExperience({
             </motion.div>
           )}
 
-          {/* SCENE 5: POLAROID PHOTOS */}
+          {/* SCENE 5: FULL-BLEED POLAROID TABLE */}
           {scene === "photos" && (
             <motion.div
               key="photos"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex w-full max-w-xs flex-col items-center"
+              className="relative flex h-full w-full flex-col items-center justify-center bg-[#f6efe4] px-6 text-plum"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(74,46,28,0.1) 1.2px, transparent 1.2px)",
+                backgroundSize: "18px 18px",
+              }}
             >
-              <div className="w-full -rotate-1 rounded-2xl bg-white p-3 pb-5 text-plum shadow-2xl">
-                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-lavender">
+              <span className="mb-3 font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-plum/55">
+                FOTO KENANGAN ({photoIdx + 1}/{photos.length})
+              </span>
+
+              <div className="relative w-full max-w-[265px] -rotate-2 rounded-xl bg-white p-3 pb-6 shadow-[0_18px_36px_rgba(43,29,82,0.18)]">
+                {/* Washi tape top */}
+                <span className="pointer-events-none absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-2 rounded-xs bg-[#ffd978]/85 shadow-xs" />
+
+                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-lavender">
                   {photos[photoIdx]?.url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -683,6 +725,7 @@ export function InteractiveGiftExperience({
                     />
                   ) : (
                     <StickerIllustration
+                      slug={template.slug}
                       motif={template.motif}
                       accent={template.accent}
                       secondary={template.secondary}
@@ -690,59 +733,57 @@ export function InteractiveGiftExperience({
                     />
                   )}
                 </div>
-                <p className="mt-3 text-center font-hand text-xl font-bold text-plum">
+                <p className="mt-3 text-center font-hand text-2xl font-bold text-plum">
                   {photos[photoIdx]?.caption || "Kenangan manis kita"}
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between w-full">
+              <div className="mt-5 flex items-center justify-between w-full max-w-[265px]">
                 <button
                   type="button"
                   onClick={() => {
                     soundEngine.tap();
                     setPhotoIdx((i) => (i - 1 + photos.length) % photos.length);
                   }}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-plum shadow-sm hover:bg-lavender cursor-pointer"
                   aria-label="Previous photo"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-xs font-bold text-white/80">
-                  {photoIdx + 1} / {photos.length}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.sparkle();
+                    setScene("closing");
+                  }}
+                  className="rounded-full bg-plum px-5 py-2.5 font-display text-xs font-black text-white shadow-sm cursor-pointer"
+                >
+                  Lembar stiker →
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     soundEngine.tap();
                     setPhotoIdx((i) => (i + 1) % photos.length);
                   }}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-plum shadow-sm hover:bg-lavender cursor-pointer"
                   aria-label="Next photo"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.sparkle();
-                  setScene("closing");
-                }}
-                className="mt-4 w-full rounded-full bg-[#ffd978] py-2.5 font-display text-xs font-black text-plum cursor-pointer"
-              >
-                Buka lembar stiker penutup →
-              </button>
             </motion.div>
           )}
 
-          {/* SCENE 6: INTERACTIVE MEMORY STICKER SHEET FINALE */}
+          {/* SCENE 6: FULL-BLEED INTERACTIVE MEMORY STICKER SHEET */}
           {scene === "closing" && (
-            <StickerSheetScene
-              gift={gift}
-              template={template}
-              onReplay={handleReset}
-            />
+            <div className="flex h-full w-full items-center justify-center bg-[#2b1d52] px-5 py-10">
+              <StickerSheetScene
+                gift={gift}
+                template={template}
+                onReplay={handleReset}
+              />
+            </div>
           )}
         </AnimatePresence>
       </div>
