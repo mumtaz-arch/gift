@@ -7,44 +7,71 @@ interface BrandLogoProps {
   light?: boolean;
 }
 
-export function GiftMascotIcon({ className = "w-8 h-8" }: { className?: string }) {
+export function GiftMascotIcon({
+  className = "w-8 h-8",
+  variant = "purple",
+}: {
+  className?: string;
+  variant?: "purple" | "burgundy";
+}) {
+  const bodyColor = variant === "burgundy" ? "#8b2242" : "#5b3df5";
+  const lidColor = variant === "burgundy" ? "#a62b50" : "#7c5cff";
+  const ribbonColor = variant === "burgundy" ? "#f4d793" : "#ffd978";
+  const bowColor = variant === "burgundy" ? "#fce6ad" : "#ff5fa2";
+  const dotColor = variant === "burgundy" ? "#d96b88" : "#9d85ff";
+
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 80 78"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* White die-cut backing */}
-      <rect x="7" y="21" width="50" height="37" rx="10" fill="#ffffff" />
-      <rect x="4" y="13" width="56" height="14" rx="6" fill="#ffffff" />
-      {/* Box body */}
-      <rect x="10" y="24" width="44" height="31" rx="7" fill="#5b3df5" />
-      {/* Ribbon vertical */}
-      <rect x="27" y="24" width="10" height="31" fill="#ffd978" />
-      {/* Slightly lifted lid */}
-      <g transform="rotate(-6 32 18)">
-        <rect x="7" y="14" width="50" height="11" rx="4.5" fill="#7c5cff" />
-        <rect x="27" y="14" width="10" height="11" fill="#ffce3a" />
-        {/* Cute ribbon bow loops */}
+      {/* Crisp thick white die-cut sticker outline */}
+      <g transform="rotate(-7 40 24)">
+        <rect x="8" y="13" width="64" height="19" rx="8" fill="#ffffff" />
+        <ellipse cx="33" cy="11" rx="9" ry="7" fill="#ffffff" />
+        <ellipse cx="47" cy="11" rx="9" ry="7" fill="#ffffff" />
+      </g>
+      <rect x="11" y="29" width="58" height="44" rx="12" fill="#ffffff" />
+
+      {/* Box Body */}
+      <rect x="15" y="33" width="50" height="36" rx="8" fill={bodyColor} />
+
+      {/* Subtle Polka-dot Wrapping Paper Pattern */}
+      <circle cx="22" cy="44" r="2.1" fill={dotColor} opacity="0.65" />
+      <circle cx="29" cy="52" r="2.1" fill={dotColor} opacity="0.65" />
+      <circle cx="22" cy="61" r="2.1" fill={dotColor} opacity="0.65" />
+      <circle cx="58" cy="44" r="2.1" fill={dotColor} opacity="0.65" />
+      <circle cx="51" cy="52" r="2.1" fill={dotColor} opacity="0.65" />
+      <circle cx="58" cy="61" r="2.1" fill={dotColor} opacity="0.65" />
+
+      {/* Vertical Ribbon */}
+      <rect x="35" y="33" width="10" height="36" fill={ribbonColor} />
+
+      {/* Dark Peeking Gap under Lid */}
+      <rect x="17" y="31" width="46" height="9" rx="3" fill="#18122b" />
+
+      {/* Cute Peeking Eyes */}
+      <circle cx="27" cy="36" r="4.3" fill="#ffffff" />
+      <circle cx="37" cy="36" r="4.3" fill="#ffffff" />
+      <circle cx="28.3" cy="35.6" r="2.1" fill="#18122b" />
+      <circle cx="38.3" cy="35.6" r="2.1" fill="#18122b" />
+
+      {/* Slightly Lifted Tilted Lid + Bow */}
+      <g transform="rotate(-7 40 24)">
+        <rect x="12" y="17" width="56" height="12" rx="4.5" fill={lidColor} />
+        <rect x="35" y="17" width="10" height="12" fill={ribbonColor} />
         <path
-          d="M32 14C26 14 21 9 23 6C25 3 31 8 32 14Z"
-          fill="#ff5fa2"
+          d="M40 17C33 17 27 11 29.5 7.5C32 4 38.5 10 40 17Z"
+          fill={bowColor}
         />
         <path
-          d="M32 14C38 14 43 9 41 6C39 3 33 8 32 14Z"
-          fill="#ff5fa2"
+          d="M40 17C47 17 53 11 50.5 7.5C48 4 41.5 10 40 17Z"
+          fill={bowColor}
         />
       </g>
-      {/* Peeking eyes under the lid */}
-      <circle cx="21" cy="31" r="4.2" fill="#ffffff" />
-      <circle cx="43" cy="31" r="4.2" fill="#ffffff" />
-      <circle cx="22.2" cy="30.5" r="2.1" fill="#1d123b" />
-      <circle cx="44.2" cy="30.5" r="2.1" fill="#1d123b" />
-      {/* Rosy cheeks */}
-      <ellipse cx="16.5" cy="37" rx="2.8" ry="1.6" fill="#ff8ec4" opacity="0.8" />
-      <ellipse cx="47.5" cy="37" rx="2.8" ry="1.6" fill="#ff8ec4" opacity="0.8" />
     </svg>
   );
 }
@@ -61,7 +88,7 @@ export function BrandLogo({ size = "md", light = false }: BrandLogoProps) {
 
   return (
     <span className="inline-flex items-center gap-2 select-none">
-      <GiftMascotIcon className={iconSize} />
+      <GiftMascotIcon className={iconSize} variant="purple" />
       <span
         className={`heading-rubik font-black lowercase tracking-[-0.045em] ${textSize} ${
           light ? "text-white" : "text-plum"
