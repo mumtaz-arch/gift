@@ -210,6 +210,43 @@ export async function publishGift(
   return { gift, storedIn: "local" };
 }
 
+export function encodeGiftForUrl(gift: GiftRecord): string {
+  try {
+    // Strip large base64 photo strings if present so URL stays compact & QR-scannable
+    const compact: GiftRecord = {
+      ...gift,
+      payload: {
+        ...gift.payload,
+        photos: gift.payload.photos.map((p) => ({
+          ...p,
+          url: p.url.startsWith("data:") ? "" : p.url,
+        })),
+      },
+    };
+    const json = JSON.stringify(compact);
+    const bytes = new TextEncoder().encode(json);
+    let binary = "";
+    bytes.forEach((b) => {
+      binary += String.fromCharCode(b);
+    });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+export function decodeGiftFromUrl(encoded: string): GiftRecord | null {
+  try {
+    const padded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json) as GiftRecord;
+  } catch {
+    return null;
+  }
+}
+
 export async function getGiftBySlug(slug: string): Promise<GiftRecord | null> {
   const supabase = getSupabaseClient();
   if (supabase) {

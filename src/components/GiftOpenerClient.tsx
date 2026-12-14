@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  decodeGiftFromUrl,
   getGiftBySlug,
   recordGiftOpen,
   type GiftRecord,
@@ -18,7 +19,13 @@ export function GiftOpenerClient({ slug }: { slug: string }) {
   useEffect(() => {
     let active = true;
     async function fetchGift() {
-      const found = await getGiftBySlug(slug);
+      let found = await getGiftBySlug(slug);
+      if (!found && typeof window !== "undefined") {
+        const encoded = new URLSearchParams(window.location.search).get("d");
+        if (encoded) {
+          found = decodeGiftFromUrl(encoded);
+        }
+      }
       if (!active) return;
       setGift(found);
       setLoading(false);

@@ -19,6 +19,7 @@ import type { GiftTemplate } from "@/data/templates";
 import {
   clearDraft,
   createDefaultDraft,
+  encodeGiftForUrl,
   loadDraft,
   publishGift,
   saveDraft,
@@ -157,7 +158,9 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
 
   const shareUrl =
     publishedResult && typeof window !== "undefined"
-      ? `${window.location.origin}/kado/${publishedResult.gift.slug}`
+      ? publishedResult.storedIn === "supabase"
+        ? `${window.location.origin}/kado/${publishedResult.gift.slug}`
+        : `${window.location.origin}/kado/${publishedResult.gift.slug}?d=${encodeGiftForUrl(publishedResult.gift)}`
       : "";
 
   const handleCopyLink = () => {
