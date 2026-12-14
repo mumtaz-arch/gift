@@ -40,6 +40,9 @@ export type GiftSceneId =
   | "window"
   | "rekap-cards"
   | "rekap-countdown"
+  | "bouquet-make"
+  | "bouquet-wrap"
+  | "bouquet-midnight"
   | "seal"
   | "letter"
   | "question"
@@ -81,10 +84,10 @@ export function getScenesForTemplate(
     case "bikin-buket":
       return [
         { id: "gift", label: "Kado" },
-        { id: "window", label: "Toko bunga" },
-        { id: "letter", label: "Kartu buket" },
-        { id: "question", label: "Tanya" },
-        { id: "photos", label: "Foto kita" },
+        { id: "window", label: "Masuk toko" },
+        { id: "bouquet-make", label: "Rangkai buket" },
+        { id: "bouquet-wrap", label: "Bungkus & pita" },
+        { id: "bouquet-midnight", label: "Wijaya Kusuma" },
         { id: "closing", label: "Lembar stiker" },
       ];
     case "celengan":
@@ -824,7 +827,12 @@ export function InteractiveGiftExperience({
           )}
 
           {/* SCENE 1: FULL-BLEED TEMPLATE-SPECIFIC INTERACTIVE WORLDS */}
-          {(scene === "window" || scene === "rekap-cards" || scene === "rekap-countdown") && (
+          {(scene === "window" ||
+            scene === "rekap-cards" ||
+            scene === "rekap-countdown" ||
+            scene === "bouquet-make" ||
+            scene === "bouquet-wrap" ||
+            scene === "bouquet-midnight") && (
             <div key="window-world" className="relative flex h-full w-full items-center justify-center">
               {template.themeStyle === "cake" ? (
                 <BirthdayCakeStage
@@ -871,12 +879,22 @@ export function InteractiveGiftExperience({
                   onComplete={() => setScene("letter")}
                 />
               ) : template.themeStyle === "bouquet" ? (
-                <div className="flex h-full w-full items-center justify-center bg-[#6d8b6a] p-5">
-                  <BouquetShopStage
-                    gift={gift}
-                    onComplete={() => setScene("letter")}
-                  />
-                </div>
+                <BouquetShopStage
+                  gift={gift}
+                  initialPhase={
+                    scene === "bouquet-make"
+                      ? "make"
+                      : scene === "bouquet-wrap"
+                      ? "wrap"
+                      : scene === "bouquet-midnight"
+                      ? "midnight"
+                      : "shop"
+                  }
+                  onComplete={() => {
+                    triggerSprinkles();
+                    setScene("closing");
+                  }}
+                />
               ) : template.themeStyle === "lamp" ? (
                 <div className="flex h-full w-full items-center justify-center bg-[#08080a] p-5">
                   <MissingLampStage

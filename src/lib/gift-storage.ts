@@ -19,6 +19,24 @@ export interface GiftPhoto {
   caption: string;
 }
 
+export interface BouquetStem {
+  id: string;
+  flower: string;
+  emoji: string;
+  color: string;
+  meaning: string;
+  memory: string;
+  photoUrl?: string;
+}
+
+export type BouquetPaperColor =
+  | "kraft"
+  | "blush"
+  | "milk"
+  | "black"
+  | "lilac"
+  | "sage";
+
 export interface GiftPayload {
   windowNote: string;
   letterTitle: string;
@@ -37,6 +55,11 @@ export interface GiftPayload {
   favoritePlaceNote?: string;
   nextYearPromise?: string;
   chatStats?: ChatStats;
+  bouquetSlipNote?: string;
+  bouquetPaper?: BouquetPaperColor;
+  bouquetRibbonText?: string;
+  bouquetFinaleNote?: string;
+  bouquetStems?: BouquetStem[];
 }
 
 export interface GiftRecord {
@@ -96,6 +119,61 @@ export function createDefaultGiftPayload(templateTitle: string): GiftPayload {
     favoritePlaceNote: "Tempat paling sering bikin lupa waktu kalau lagi sama kamu.",
     nextYearPromise:
       "Tahun depan aku janji tetap jadi tempat pulang paling sabar, lebih sering dengerin ceritamu, dan bikin lebih banyak kenangan seru bareng kamu.",
+    bouquetSlipNote: "Pilih yang paling cantik ya. Persis seperti kamu.",
+    bouquetPaper: "kraft",
+    bouquetRibbonText: "Untuk kamu, selalu 💛",
+    bouquetFinaleNote:
+      "Kamu adalah Wijaya Kusuma-ku: langka, sekali seumur hidup, dan aku beruntung bisa melihatmu mekar di hidupku.",
+    bouquetStems: [
+      {
+        id: "st1",
+        flower: "Mawar Merah",
+        emoji: "🌹",
+        color: "#e03e52",
+        meaning: "Aku sayang kamu",
+        memory: "Setiap hal kecil bersamamu selalu terasa hangat dan cukup.",
+      },
+      {
+        id: "st2",
+        flower: "Bunga Matahari",
+        emoji: "🌻",
+        color: "#f4b938",
+        meaning: "Kamu bikin hariku cerah",
+        memory: "Senyummu selalu jadi obat paling ampuh pas hariku lagi berat.",
+      },
+      {
+        id: "st3",
+        flower: "Lili Putih",
+        emoji: "🪷",
+        color: "#f4ede0",
+        meaning: "Cintaku tulus untukmu",
+        memory: "Terima kasih sudah menerima aku apa adanya sejak hari pertama.",
+      },
+      {
+        id: "st4",
+        flower: "Tulip Pink",
+        emoji: "🌷",
+        color: "#ff7eb3",
+        meaning: "Kamu satu-satunya",
+        memory: "Nggak pernah bosan ngobrol sampai tengah malam sama kamu.",
+      },
+      {
+        id: "st5",
+        flower: "Lavender",
+        emoji: "🪻",
+        color: "#9d7cf2",
+        meaning: "Tenang di dekatmu",
+        memory: "Di dekatmu, rasanya dunia yang berisik mendadak jadi tenang.",
+      },
+      {
+        id: "st6",
+        flower: "Baby's Breath",
+        emoji: "🤍",
+        color: "#ffffff",
+        meaning: "Selamanya",
+        memory: "Semoga kita terus berjalan bareng sampai waktu yang sangat lama.",
+      },
+    ],
   };
 }
 

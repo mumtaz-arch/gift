@@ -132,6 +132,30 @@ class SoundEngine {
     const notes = [1046.5, 1318.51, 1567.98, 2093.0];
     notes.forEach((n, i) => this.playMusicBoxNote(n, i * 0.05, 0.28, 0.045));
   }
+
+  public doorbell() {
+    // Warm boutique shop brass doorbell chime (E5 -> C5)
+    this.playMusicBoxNote(659.25, 0, 0.45, 0.08);
+    this.playMusicBoxNote(523.25, 0.16, 0.65, 0.075);
+  }
+
+  public scissorsSnip() {
+    // Crisp dual metallic florist scissors snip
+    this.playFilteredNoise(0.06, 3200, 0.09, "highpass");
+    this.playMusicBoxNote(1850, 0.01, 0.05, 0.04);
+    this.playFilteredNoise(0.05, 2600, 0.07, "highpass");
+  }
+
+  public paperFold() {
+    // Soft kraft wrapping paper fold rustle
+    this.playFilteredNoise(0.24, 950, 0.07, "bandpass");
+  }
+
+  public midnightBloom() {
+    // Magical luminous celesta glissando at 00:00
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+    notes.forEach((n, i) => this.playMusicBoxNote(n, i * 0.075, 0.55, 0.065));
+  }
 }
 
 export const soundEngine = new SoundEngine();

@@ -22,6 +22,7 @@ import {
   loadDraft,
   publishGift,
   saveDraft,
+  type BouquetPaperColor,
   type GiftRecord,
   type LockType,
   type WrapStyle,
@@ -174,6 +175,7 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
   };
 
   const isRekap = template.slug === "rekap-kita";
+  const isBouquet = template.slug === "bikin-buket";
   const scenePills = getScenesForTemplate(template.slug);
 
   const steps = isRekap
@@ -187,6 +189,16 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
         { num: 7, key: "music", title: "Musik & penutup", scene: "closing" as GiftSceneId },
         { num: 8, key: "wrap", title: "Bungkus kado", scene: "gift" as GiftSceneId },
         { num: 9, key: "lock", title: "Kunci rahasia", scene: "gift" as GiftSceneId },
+      ]
+    : isBouquet
+    ? [
+        { num: 1, key: "who", title: "Untuk siapa", scene: "window" as GiftSceneId },
+        { num: 2, key: "bouquet-stems", title: "Bunga & kenangan", scene: "bouquet-make" as GiftSceneId },
+        { num: 3, key: "bouquet-paper", title: "Kertas & pita", scene: "bouquet-wrap" as GiftSceneId },
+        { num: 4, key: "bouquet-finale", title: "Penutup Wijaya Kusuma", scene: "bouquet-midnight" as GiftSceneId },
+        { num: 5, key: "music", title: "Musik & catatan", scene: "closing" as GiftSceneId },
+        { num: 6, key: "wrap", title: "Bungkus kado", scene: "gift" as GiftSceneId },
+        { num: 7, key: "lock", title: "Kunci rahasia", scene: "gift" as GiftSceneId },
       ]
     : [
         { num: 1, key: "who", title: "Untuk siapa", scene: "gift" as GiftSceneId },
@@ -394,6 +406,147 @@ export function GiftCreatorClient({ template }: { template: GiftTemplate }) {
                             }
                             placeholder="Bima"
                             className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {step.key === "bouquet-stems" && (
+                      <div className="space-y-3">
+                        <p className="text-xs text-plum/70">
+                          Atur 6 tangkai bunga beserta arti & cerita kenangan yang muncul setelah dipotong dan dimasukkan ke vas.
+                        </p>
+                        {(draft.payload.bouquetStems || []).map((st, idx) => (
+                          <div
+                            key={st.id}
+                            className="rounded-2xl border border-plum/10 bg-lavender/25 p-3.5 space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-display text-xs font-black text-plum">
+                                {st.emoji} Tangkai #{idx + 1} · {st.flower}
+                              </span>
+                            </div>
+                            <input
+                              type="text"
+                              value={st.meaning}
+                              onChange={(e) =>
+                                updatePayload(
+                                  "bouquetStems",
+                                  (draft.payload.bouquetStems || []).map((item) =>
+                                    item.id === st.id
+                                      ? { ...item, meaning: e.target.value }
+                                      : item
+                                  )
+                                )
+                              }
+                              placeholder="Arti bunga"
+                              className="w-full rounded-xl border border-plum/12 bg-white px-3 py-1.5 text-xs font-bold text-plum focus:border-violet-brand focus:outline-none"
+                            />
+                            <textarea
+                              rows={2}
+                              value={st.memory}
+                              onChange={(e) =>
+                                updatePayload(
+                                  "bouquetStems",
+                                  (draft.payload.bouquetStems || []).map((item) =>
+                                    item.id === st.id
+                                      ? { ...item, memory: e.target.value }
+                                      : item
+                                  )
+                                )
+                              }
+                              placeholder="Cerita kenangan untuk tangkai ini..."
+                              className="w-full rounded-xl border border-plum/12 bg-white p-2.5 text-xs font-medium text-plum focus:border-violet-brand focus:outline-none"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {step.key === "bouquet-paper" && (
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-2">
+                            Warna kertas bungkus buket
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {(
+                              [
+                                { id: "kraft", label: "Kraft cokelat", swatch: "#c59b6d" },
+                                { id: "blush", label: "Blush pink", swatch: "#f2b8cb" },
+                                { id: "milk", label: "Putih susu", swatch: "#f7f3eb" },
+                                { id: "black", label: "Hitam matte", swatch: "#2a2730" },
+                                { id: "lilac", label: "Lilac", swatch: "#cbb7f7" },
+                                { id: "sage", label: "Sage green", swatch: "#a9c4a3" },
+                              ] as { id: BouquetPaperColor; label: string; swatch: string }[]
+                            ).map((p) => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => {
+                                  updatePayload("bouquetPaper", p.id);
+                                  setActiveScene("bouquet-wrap");
+                                }}
+                                className={`flex items-center gap-2 rounded-2xl border-2 p-2.5 text-left text-xs font-extrabold transition-all cursor-pointer ${
+                                  (draft.payload.bouquetPaper || "kraft") === p.id
+                                    ? "border-[#5b3df5] bg-white shadow-xs"
+                                    : "border-transparent bg-lavender/40 hover:bg-lavender/70"
+                                }`}
+                              >
+                                <span
+                                  style={{ backgroundColor: p.swatch }}
+                                  className="h-5 w-5 shrink-0 rounded-full border border-plum/15"
+                                />
+                                <span className="truncate text-plum">{p.label}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Teks yang dicetak di pita satin (maks 28 huruf)
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={28}
+                            value={draft.payload.bouquetRibbonText || ""}
+                            onChange={(e) =>
+                              updatePayload("bouquetRibbonText", e.target.value)
+                            }
+                            placeholder="Untuk kamu, 3 tahun kita 💛"
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2.5 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {step.key === "bouquet-finale" && (
+                      <div className="space-y-3">
+                        <label className="block text-xs font-bold text-plum/70">
+                          Pesan di dalam bunga Wijaya Kusuma (mekar tepat jam 00.00)
+                        </label>
+                        <textarea
+                          rows={4}
+                          maxLength={200}
+                          value={draft.payload.bouquetFinaleNote || ""}
+                          onChange={(e) =>
+                            updatePayload("bouquetFinaleNote", e.target.value)
+                          }
+                          className="w-full rounded-2xl border border-plum/15 bg-lavender/25 p-3.5 text-sm font-medium text-plum leading-relaxed focus:border-violet-brand focus:outline-none"
+                        />
+                        <div>
+                          <label className="block text-xs font-bold text-plum/70 mb-1.5">
+                            Catatan kecil di slip pesanan toko bunga
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={80}
+                            value={draft.payload.bouquetSlipNote || ""}
+                            onChange={(e) =>
+                              updatePayload("bouquetSlipNote", e.target.value)
+                            }
+                            className="w-full rounded-2xl border border-plum/15 bg-lavender/25 px-4 py-2 text-sm font-semibold text-plum focus:border-violet-brand focus:outline-none"
                           />
                         </div>
                       </div>
