@@ -16,6 +16,7 @@ export function SealedLetterStage({
   const [wipedCount, setWipedCount] = useState(0);
   const [cleared, setCleared] = useState(false);
   const isDrawingRef = useRef(false);
+  const lastPosRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -23,46 +24,82 @@ export function SealedLetterStage({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // Frosted humid condensation mist with warm bokeh bleed-through
     ctx.globalCompositeOperation = "source-over";
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, "rgba(214, 228, 242, 0.92)");
-    grad.addColorStop(1, "rgba(176, 198, 220, 0.94)");
+    grad.addColorStop(0, "rgba(170, 184, 200, 0.90)");
+    grad.addColorStop(0.55, "rgba(182, 186, 194, 0.91)");
+    grad.addColorStop(1, "rgba(176, 168, 162, 0.93)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
-    for (let i = 0; i < 65; i++) {
-      const rx = (i * 73) % canvas.width;
-      const ry = (i * 59) % canvas.height;
-      const rr = (i % 3) + 1.2;
+    // Subtle warm city-light haze diffused through the fog
+    const haze1 = ctx.createRadialGradient(80, 440, 10, 80, 440, 130);
+    haze1.addColorStop(0, "rgba(255, 204, 138, 0.45)");
+    haze1.addColorStop(1, "rgba(255, 204, 138, 0)");
+    ctx.fillStyle = haze1;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const haze2 = ctx.createRadialGradient(255, 480, 10, 255, 480, 120);
+    haze2.addColorStop(0, "rgba(255, 178, 118, 0.38)");
+    haze2.addColorStop(1, "rgba(255, 178, 118, 0)");
+    ctx.fillStyle = haze2;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Realistic glistening water droplet beads on the fogged glass
+    for (let i = 0; i < 110; i++) {
+      const rx = ((i * 89 + 17) % canvas.width);
+      const ry = ((i * 67 + 29) % canvas.height);
+      const rr = (i % 4) * 0.75 + 1.1;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
       ctx.beginPath();
       ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(30, 42, 60, 0.14)";
+      ctx.beginPath();
+      ctx.arc(rx + 0.8, ry + 1.2, rr * 0.85, 0, Math.PI * 2);
       ctx.fill();
     }
   }, []);
 
-  const wipeAt = (clientX: number, clientY: number) => {
+  const getCanvasPos = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * canvas.width,
+      y: ((clientY - rect.top) / rect.height) * canvas.height,
+    };
+  };
+
+  const wipeTo = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas || cleared) return;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = ((clientX - rect.left) / rect.width) * canvas.width;
-    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+    const pos = getCanvasPos(clientX, clientY);
+    if (!ctx || !pos) return;
 
     ctx.globalCompositeOperation = "destination-out";
-    const radial = ctx.createRadialGradient(x, y, 10, x, y, 42);
-    radial.addColorStop(0, "rgba(0,0,0,1)");
-    radial.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = radial;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 54;
+    ctx.strokeStyle = "rgba(0,0,0,1)";
+
     ctx.beginPath();
-    ctx.arc(x, y, 42, 0, Math.PI * 2);
-    ctx.fill();
+    if (lastPosRef.current) {
+      ctx.moveTo(lastPosRef.current.x, lastPosRef.current.y);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    } else {
+      ctx.arc(pos.x, pos.y, 27, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    lastPosRef.current = pos;
 
     setWipedCount((prev) => {
       const next = prev + 1;
-      if (next % 8 === 0) soundEngine.tap();
-      if (next >= 22 && !cleared) {
+      if (next % 10 === 0) soundEngine.tap();
+      if (next >= 28 && !cleared) {
         setCleared(true);
         soundEngine.sparkle();
       }
@@ -76,48 +113,23 @@ export function SealedLetterStage({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden transition-colors duration-1000 ${
-        cleared
-          ? "bg-gradient-to-b from-[#2f3d5e] via-[#7c6487] to-[#f4b387]"
-          : "bg-gradient-to-b from-[#0f1721] via-[#16202a] to-[#1f2c3a]"
-      }`}
+      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#101824]"
     >
-      {/* Warm Blurred Street Bokeh Lights Outside */}
-      <span className="pointer-events-none absolute left-8 bottom-24 h-20 w-20 rounded-full bg-[#ffb547]/40 blur-2xl" />
-      <span className="pointer-events-none absolute right-8 bottom-32 h-24 w-24 rounded-full bg-[#ff7a59]/35 blur-2xl" />
-      <span className="pointer-events-none absolute left-1/2 top-24 h-16 w-16 -translate-x-1/2 rounded-full bg-[#ffd978]/30 blur-2xl" />
+      {/* Realistic Moody Rainy Night City Bokeh Backdrop */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/scenes/rainy-night.jpg"
+        alt="Rainy night window"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b1320]/45 via-transparent to-[#0b1320]/55" />
 
-      {/* Subtle Window Frame Mullions */}
-      <span className="pointer-events-none absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-black/25" />
-      <span className="pointer-events-none absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-black/25" />
-
-      {/* Animated Rain Streaks */}
-      {!cleared && (
-        <div className="pointer-events-none absolute inset-0 opacity-40">
-          {[10, 22, 36, 48, 62, 74, 86, 94].map((left, idx) => (
-            <motion.span
-              key={left}
-              initial={{ y: -50 }}
-              animate={{ y: 660 }}
-              transition={{
-                duration: 1.05 + (idx % 3) * 0.25,
-                repeat: Infinity,
-                delay: idx * 0.16,
-                ease: "linear",
-              }}
-              style={{ left: `${left}%` }}
-              className="absolute top-0 h-14 w-[1.5px] rounded-full bg-sky-200"
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Hidden Message Revealed Behind Condensation */}
+      {/* Crisp Handwritten Message Revealed Behind the Condensation */}
       <div className="relative z-10 flex flex-col items-center px-8 text-center">
-        <p className="font-hand text-3xl font-bold text-[#ffd978]">
-          Untuk {gift.recipientName || "Kamu"}
+        <p className="font-hand text-4xl font-bold text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.7)]">
+          Untuk {gift.recipientName || "Kamu"},
         </p>
-        <p className="mt-3 font-editorial text-xl leading-relaxed text-[#fff8ec]">
+        <p className="mt-3 font-editorial italic text-lg leading-relaxed text-[#fff8ec] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
           “{gift.payload.windowNote}”
         </p>
 
@@ -137,45 +149,46 @@ export function SealedLetterStage({
         )}
       </div>
 
-      {/* Full-Screen Frosted Condensation Canvas */}
+      {/* Full-Screen Continuous Smooth Finger-Swipe Condensation Canvas */}
       <canvas
         ref={canvasRef}
         width={340}
         height={640}
         onPointerDown={(e) => {
           isDrawingRef.current = true;
-          wipeAt(e.clientX, e.clientY);
+          lastPosRef.current = null;
+          wipeTo(e.clientX, e.clientY);
         }}
         onPointerMove={(e) => {
           if (!isDrawingRef.current) return;
-          wipeAt(e.clientX, e.clientY);
+          wipeTo(e.clientX, e.clientY);
         }}
         onPointerUp={() => {
           isDrawingRef.current = false;
+          lastPosRef.current = null;
         }}
         onPointerLeave={() => {
           isDrawingRef.current = false;
+          lastPosRef.current = null;
         }}
         className={`absolute inset-0 z-20 h-full w-full touch-none cursor-crosshair transition-opacity duration-700 ${
           cleared ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       />
 
-      {/* Bottom Gesture Hint */}
+      {/* Minimal Bottom Prompt Matching Reference */}
       {!cleared && (
-        <div className="absolute inset-x-0 bottom-8 z-30 flex flex-col items-center gap-2 px-6">
-          {wipedCount < 5 && (
-            <span className="rounded-full bg-[#16202a]/85 px-4 py-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-white shadow-lg">
-              ☁️ Usap embun di kaca
-            </span>
-          )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex flex-col items-center gap-1 px-6 text-center">
+          <p className="font-editorial text-xs font-bold uppercase tracking-[0.22em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+            USAP KACA BEREMBUN
+          </p>
           <button
             type="button"
             onClick={() => {
               soundEngine.sparkle();
               setCleared(true);
             }}
-            className="text-[11px] font-bold text-[#16202a]/70 underline underline-offset-2 cursor-pointer"
+            className="pointer-events-auto text-[11px] font-medium text-white/85 underline underline-offset-4 drop-shadow hover:text-white cursor-pointer"
           >
             atau ketuk di sini
           </button>
